@@ -1,12 +1,16 @@
+from re import search
 from setuptools import setup
 import setup_translate
 
 pkg = 'Extensions.BMediaCenter'
+with open('BMediaCenter/__init__.py', encoding='utf-8') as f:
+    version = search(r'__version__ = "([^"]+)"', f.read()).group(1)  # The version is only kept there.
+
 setup(name='enigma2-plugin-extensions-bmediacenter',
-       version='3.0',
-       description='Make your Receiver to a MediaCenter',
+       version=version,
+       description="Music, videos, pictures and web radio",
        package_dir={pkg: 'BMediaCenter'},
        packages=[pkg],
-       package_data={pkg: ['images/*.png', '*.png', '*.xml', 'locale/*/LC_MESSAGES/*.mo', 'keymap.xml', 'plugin.png', 'setup.xml', 'icons/*.png', 'icons/screenadjust.mvi', 'radio/*.pls', 'radio/*.m3u', 'saver/*.jpg', 'skins/defaultHD/skin.xml', 'skins/defaultHD/images/*.png']},
+       package_data={pkg: ['*.png', '*.xml', 'icons/*.png', 'saver/*.jpg', 'skins/defaultHD/*.xml', 'skins/defaultHD/images/*.png', 'locale/*/LC_MESSAGES/*.mo']},
        cmdclass=setup_translate.cmdclass,  # for translation
       )

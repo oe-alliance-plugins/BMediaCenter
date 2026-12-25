@@ -1,8 +1,9 @@
+#
 msgid ""
 msgstr ""
 "Project-Id-Version: BMediaCenter\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-04-21 06:52+0200\n"
+"POT-Creation-Date: 2026-12-25 11:44+0100\n"
 "PO-Revision-Date: 2014-10-29 13:01+0100\n"
 "Last-Translator: OEA\n"
 "Language-Team: french\n"
@@ -10,1012 +11,889 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"X-Poedit-KeywordsList: _;gettext;gettext_noop\n"
-"X-Poedit-Basepath: C:\\Users\\Benny\\Documents\\HDMU\\git\\plugins\\Extensions\\BMediaCenter\n"
-"X-Poedit-SourceCharset: UTF-8\n"
 "Plural-Forms: nplurals=2; plural=(n > 1);\n"
 "X-Generator: Poedit 1.6.10\n"
+"X-Poedit-Basepath: C:\\Users\\Benny\\Documents\\HDMU\\git\\plugins\\Extensions\\BMediaCenter\n"
+"X-Poedit-KeywordsList: _;gettext;gettext_noop\n"
 "X-Poedit-SearchPath-0: C:\\Users\\Benny\\Documents\\HDMU\\git\\plugins\\Extensions\\BMediaCenter\n"
+"X-Poedit-SourceCharset: UTF-8\n"
 
-#: ../MC_AudioPlayer.py:477 ../MC_AudioPlayer.py:864
-msgid ""
-"\n"
-"Album: "
-msgstr ""
-
-#: ../MC_AudioPlayer.py:477 ../MC_AudioPlayer.py:864
-msgid ""
-"\n"
-"Artist: "
-msgstr ""
-"\n"
-"Artiste: "
-
-#: ../MC_AudioPlayer.py:477 ../MC_AudioPlayer.py:864
-msgid ""
-"\n"
-"Comment: "
-msgstr ""
-"\n"
-"Commentaire: "
-
-#: ../MC_AudioPlayer.py:477 ../MC_AudioPlayer.py:864
-msgid ""
-"\n"
-"Genre: "
-msgstr ""
-
-#: ../MC_AudioPlayer.py:477 ../MC_AudioPlayer.py:864
-msgid ""
-"\n"
-"Year: "
-msgstr ""
-"\n"
-"Année:"
-
-#: ../MC_AudioPlayer.py:57
 #, python-format
-msgid "%s"
-msgstr ""
+msgid "%d min."
+msgstr "%d min"
 
-#: ../MC_AudioPlayer.py:957
-msgid "60s"
-msgstr ""
+#, python-format
+msgid "%d of %d covers found. The others can be searched one by one with the yellow key."
+msgstr "%d jaquettes trouvées sur %d. Les autres peuvent être recherchées une par une avec la touche jaune."
 
-#: ../MC_AudioPlayer.py:958
-msgid "70s"
-msgstr ""
+#, python-format
+msgid "%d title"
+msgid_plural "%d titles"
+msgstr[0] "%d titre"
+msgstr[1] "%d titres"
 
-#: ../MC_AudioPlayer.py:959
-msgid "80s"
-msgstr ""
+#, python-format
+msgid "%d title added to the playlist."
+msgid_plural "%d titles added to the playlist."
+msgstr[0] "%d titre ajouté à la liste de lecture."
+msgstr[1] "%d titres ajoutés à la liste de lecture."
 
-#: ../MC_AudioPlayer.py:960
-msgid "90s"
-msgstr ""
+msgid "'better' needs more time for each picture."
+msgstr "« meilleur » demande plus de temps par image."
 
-#: ../MC_Settings.py:81
-msgid "A background update check is is progress, please wait a few minutes and try again."
-msgstr ""
+msgid "1 minute back"
+msgstr "1 minute en arrière"
 
-#: ../MC_AudioPlayer.py:961
-msgid "Acid_jazz"
-msgstr ""
+msgid "1 minute forward"
+msgstr "1 minute en avant"
 
-#: ../MC_AudioPlayer.py:962
-msgid "African"
-msgstr ""
+msgid "15 seconds back"
+msgstr "15 secondes en arrière"
 
-#: ../MC_AudioPlayer.py:963
-msgid "Alternative"
-msgstr ""
+msgid "15 seconds forward"
+msgstr "15 secondes en avant"
 
-#: ../MC_AudioPlayer.py:964
-msgid "Ambient"
-msgstr ""
+msgid "30 seconds back"
+msgstr "30 secondes en arrière"
 
-#: ../MC_AudioPlayer.py:965
-msgid "Americana"
-msgstr ""
+msgid "30 seconds forward"
+msgstr "30 secondes en avant"
 
-#: ../MC_AudioPlayer.py:966
-msgid "Anime"
-msgstr ""
+msgid "5 minutes back"
+msgstr "5 minutes en arrière"
 
-#: ../MC_AudioPlayer.py:967
-msgid "Arabic"
-msgstr ""
+msgid "5 minutes forward"
+msgstr "5 minutes en avant"
 
-#: ../MC_AudioPlayer.py:968
-msgid "Asian"
-msgstr ""
+msgid "About"
+msgstr "À propos"
 
-#: ../skins/defaultHD/skin.xml
+msgid "About BMediaCenter"
+msgstr "À propos de BMediaCenter"
+
+msgid "Add folder to the playlist"
+msgstr "Ajouter le dossier à la liste de lecture"
+
+msgid "Add the address of a station"
+msgstr "Ajouter l'adresse d'une station"
+
+msgid "Add the station to the favourites or remove it"
+msgstr "Ajouter la station aux favoris ou la retirer"
+
+msgid "Add the title or the folder to the playlist"
+msgstr "Ajouter le titre ou le dossier à la liste de lecture"
+
+msgid "Add to favourites"
+msgstr "Ajouter aux favoris"
+
+msgid "Add to playlist"
+msgstr "Ajouter à la liste"
+
+msgid "Address of the station"
+msgstr "Adresse de la station"
+
+msgid "Album"
+msgstr "Album"
+
+msgid "All titles"
+msgstr "Tous les titres"
+
+msgid "All videos of the folder have a cover."
+msgstr "Toutes les vidéos du dossier ont une jaquette."
+
+msgid "Aperture"
+msgstr "Ouverture"
+
+msgid "Artist"
+msgstr "Artiste"
+
+msgid "Ask for the PIN"
+msgstr "Demander le code PIN"
+
 msgid "Audio Player"
-msgstr ""
+msgstr "Lecteur audio"
 
-#: ../skins/defaultHD/skin.xml
-msgid "Audioplayer Settings"
-msgstr ""
+msgid "Audio Player Settings"
+msgstr "Paramètres du lecteur audio"
 
-#: ../skins/defaultHD/skin.xml
-msgid "BMedia Center Menu"
-msgstr ""
+msgid "Authors"
+msgstr "Auteurs"
 
-#: ../MC_AudioPlayer.py:969
-msgid "Bigband"
-msgstr ""
+msgid "BMedia Center"
+msgstr "BMedia Center"
 
-#: ../MC_AudioPlayer.py:970
-msgid "Bluegrass"
-msgstr ""
+msgid "Back or close the web radio"
+msgstr "Retour ou fermer la radio web"
 
-#: ../MC_AudioPlayer.py:971
-msgid "Blues"
-msgstr ""
+msgid "Back to the list"
+msgstr "Retour à la liste"
 
-#: ../MC_AudioPlayer.py:972
-msgid "Breakbeat"
-msgstr ""
-
-#: ../setup.xml
 msgid "Cache Thumbnails"
-msgstr "Cache des miniatures"
+msgstr "Conserver les miniatures"
 
-#: ../MC_Settings.py:84
-msgid "Checking Feeds"
-msgstr ""
+msgid "Camera"
+msgstr "Appareil photo"
 
-#: ../MC_AudioPlayer.py:973
-msgid "Chillout"
-msgstr ""
+msgid "Change the repeat"
+msgstr "Changer la répétition"
 
-#: ../MC_AudioPlayer.py:974
-msgid "Christian"
-msgstr ""
+msgid "Clear the playlist"
+msgstr "Vider la liste de lecture"
 
-#: ../MC_AudioPlayer.py:975
-msgid "Classical"
-msgstr ""
-
-#: ../MC_VideoPlayer.py:224 ../MC_VideoPlayer.py:398
 msgid "Close"
-msgstr ""
+msgstr "Fermer"
 
-#: ../MC_AudioPlayer.py:976
-msgid "Club"
-msgstr ""
+msgid "Close search"
+msgstr "Fermer la recherche"
 
-#: ../MC_AudioPlayer.py:977
-msgid "College"
-msgstr ""
+msgid "Close the audio player"
+msgstr "Fermer le lecteur audio"
 
-#: ../MC_AudioPlayer.py:978
-msgid "Comedy"
-msgstr ""
+msgid "Close the media center"
+msgstr "Fermer le media center"
 
-#: ../MC_AudioPlayer.py:979
-msgid "Country"
-msgstr ""
+msgid "Close the picture viewer"
+msgstr "Fermer la visionneuse d'images"
 
-#: ../skins/defaultHD/skin.xml
-#, fuzzy
-msgid "DMC Settings"
-msgstr "Paramètres"
+msgid "Close the playlist, the music goes on"
+msgstr "Fermer la liste de lecture, la musique continue"
 
-#: ../MC_AudioPlayer.py:980
-msgid "Dance"
-msgstr ""
+msgid "Close the video player"
+msgstr "Fermer le lecteur vidéo"
 
-#: ../MC_AudioPlayer.py:41 ../MC_VideoPlayer.py:41
+msgid "Color behind the pictures."
+msgstr "Couleur derrière les images."
+
+msgid "Color of the names of the pictures."
+msgstr "Couleur des noms des images."
+
+msgid "Comment"
+msgstr "Commentaire"
+
+#, python-format
+msgid "Continue this video at %s"
+msgstr "Reprendre cette vidéo à %s"
+
+msgid "Continue watching"
+msgstr "Continuer à regarder"
+
+msgid "Contributors"
+msgstr "Contributeurs"
+
+msgid "Countries"
+msgstr "Pays"
+
+msgid "Cover"
+msgstr "Pochette"
+
+msgid "Cover of the title"
+msgstr "Pochette du titre"
+
+msgid "Cover or information could not be saved."
+msgstr "La jaquette ou les informations n'ont pas pu être enregistrées."
+
+msgid "Covers"
+msgstr "Jaquettes"
+
+msgid "DVD with menu"
+msgstr "DVD avec menu"
+
+msgid "Date / time"
+msgstr "Date / heure"
+
 msgid "Date ascending"
-msgstr ""
+msgstr "Date croissante"
 
-#: ../MC_AudioPlayer.py:42 ../MC_VideoPlayer.py:42
 msgid "Date descending"
-msgstr ""
+msgstr "Date décroissante"
 
-#: ../skins/defaultHD/skin.xml
-#, fuzzy
 msgid "Delete"
-msgstr "Effacement a échoué!"
+msgstr "Supprimer"
 
-#: ../MC_VideoPlayer.py:188 ../MC_VideoPlayer.py:217 ../MC_VideoPlayer.py:248
-#: ../MC_VideoPlayer.py:309
-#, fuzzy
-msgid "Delete Movie"
-msgstr "effacer fichier"
+msgid "Delete a saved playlist"
+msgstr "Supprimer une liste enregistrée"
 
-#: ../MC_AudioPlayer.py:1360
-msgid "Delete failed!"
-msgstr "Effacement a échoué!"
+msgid "Delete file"
+msgstr "Supprimer le fichier"
 
-#: ../MC_AudioPlayer.py:981
-msgid "Deutsch"
-msgstr ""
+msgid "Delete the picture"
+msgstr "Supprimer l'image"
 
-#: ../MC_VLCPlayer.py:653
-msgid "Directory"
-msgstr "Répertoire"
+msgid "Delete the video"
+msgstr "Supprimer la vidéo"
 
-#: ../MC_VLCPlayer.py:614
-msgid "Directory:"
-msgstr "Répertoire:"
+msgid "Distance"
+msgstr "Distance"
 
-#: ../MC_AudioPlayer.py:982
-msgid "Disco"
-msgstr ""
+msgid "Do you really want to delete this file?"
+msgstr "Voulez-vous vraiment supprimer ce fichier ?"
 
-#: ../MC_AudioPlayer.py:983
-msgid "Discofox"
-msgstr ""
+msgid "Exif"
+msgstr "Exif"
 
-#: ../MC_VideoPlayer.py:337
-#, fuzzy, python-format
-msgid ""
-"Do you really want to delete\n"
-"%s ?"
-msgstr "Voulez-vous vraiment effacer %s?"
+msgid "Exif version"
+msgstr "Version Exif"
 
-#: ../MC_AudioPlayer.py:1353
-#, python-format
-msgid "Do you really want to delete %s?"
-msgstr "Voulez-vous vraiment effacer %s?"
+msgid "Exposure bias"
+msgstr "Correction d'exposition"
 
-#: ../MC_AudioPlayer.py:526
-msgid "Do you really want to delete this directory and it's content ?"
-msgstr "Voulez-vous vraiment effacer ce répertoire et son contenu?"
+msgid "Exposure program"
+msgstr "Programme d'exposition"
 
-#: ../MC_AudioPlayer.py:517 ../MC_AudioPlayer.py:872
-msgid "Do you really want to delete this file ?"
-msgstr "Voulez-vous vraiment effacer ce ficher?"
+msgid "Exposure time"
+msgstr "Temps d'exposition"
 
-#: ../skins/defaultHD/skin.xml
-msgid "Download"
-msgstr ""
-
-#: ../MC_AudioPlayer.py:984
-msgid "Downtempo"
-msgstr ""
-
-#: ../MC_AudioPlayer.py:985
-msgid "Drum'n'bass"
-msgstr ""
-
-#: ../MC_AudioPlayer.py:986
-msgid "Easylistening"
-msgstr ""
-
-#: ../MC_AudioPlayer.py:987
-msgid "Ebm"
-msgstr ""
-
-#: ../MC_AudioPlayer.py:988
-msgid "Electronic"
-msgstr ""
-
-#: ../MC_VLCPlayer.py:362
-#, python-format
-msgid ""
-"Error loading filelist into server %s:\n"
-"%s"
-msgstr ""
-"Erreur en chargeant la liste des fichiers dans le serveur %s:\n"
-"%s"
-
-#: ../MC_VLCPlayer.py:308
-#, python-format
-msgid ""
-"Error loading playlist %s into server %s:\n"
-"%s"
-msgstr ""
-"Erreur en chargeant la liste de lecture %s dans le serveur %s:\n"
-"%s"
-
-#: ../MC_VLCPlayer.py:356 ../MC_VLCPlayer.py:372 ../MC_VLCPlayer.py:377
-#, python-format
-msgid ""
-"Error loading playlist into server %s:\n"
-"%s"
-msgstr ""
-"Erreur en chargeant la liste de lecture dans le serveur %s:\n"
-"%s"
-
-#: ../MC_VLCPlayer.py:447
-#, fuzzy, python-format
-msgid ""
-"Error switching directory:\n"
-"%s"
-msgstr ""
-"Erreur avec le serveur VLC:\n"
-"%s"
-
-#: ../MC_VLCPlayer.py:238
-#, python-format
-msgid ""
-"Error updating file- and playlist from server %s:\n"
-"%s"
-msgstr ""
-"Erreur en chargeant la liste des fichiers et de lecture du serveur %s:\n"
-"%s"
-
-#: ../MC_VLCPlayer.py:261
-#, python-format
-msgid ""
-"Error updating filelist from server %s:\n"
-"%s"
-msgstr ""
-"Erreur en mettant à jour la liste des fichiers du serveur %s:\n"
-"%s"
-
-#: ../MC_VLCPlayer.py:334
-#, python-format
-msgid ""
-"Error with VLC server:\n"
-"%s"
-msgstr ""
-"Erreur avec le serveur VLC:\n"
-"%s"
-
-#: ../MC_AudioPlayer.py:989
-msgid "Eurodance"
-msgstr ""
-
-#: ../skins/defaultHD/skin.xml
-#, fuzzy
-msgid "Favorite Folders"
+msgid "Favourites"
 msgstr "Favoris"
 
-#: ../MC_AudioPlayer.py:1105
-msgid "File Browser"
-msgstr ""
+msgid "Flash"
+msgstr "Flash"
 
-#: ../MC_AudioPlayer.py:1643 ../MC_VideoPlayer.py:510
-msgid "Filelist Sorting:"
-msgstr ""
-
-#: ../MC_AudioPlayer.py:990
-msgid "Film"
-msgstr ""
-
-#: ../MC_AudioPlayer.py:991
-msgid "Folk"
-msgstr ""
-
-#: ../setup.xml
 msgid "Frame size in full view"
-msgstr ""
+msgstr "Taille du cadre en plein écran"
 
-#: ../MC_AudioPlayer.py:992
-msgid "France"
-msgstr ""
+msgid "Free space around a picture in full size."
+msgstr "Espace libre autour d'une image en plein écran."
 
-#: ../MC_AudioPlayer.py:993
-msgid "Funk"
-msgstr ""
+msgid "Genre"
+msgstr "Genre"
 
-#: ../MC_AudioPlayer.py:994
-msgid "Gay"
-msgstr ""
-
-#: ../MC_VideoPlayer.py:392
 msgid "Genres"
-msgstr ""
+msgstr "Genres"
 
-#: ../MC_AudioPlayer.py:995
-msgid "Goa"
-msgstr ""
+msgid "Goes on with the next video at the end of a video. Off: back to the list."
+msgstr "Passe à la vidéo suivante à la fin d'une vidéo. Désactivé : retour à la liste."
 
-#: ../MC_AudioPlayer.py:996
-msgid "Gospel"
-msgstr ""
+msgid "Height of the thumbnails."
+msgstr "Hauteur des miniatures."
 
-#: ../MC_AudioPlayer.py:997
-msgid "Gothic"
-msgstr ""
+msgid "How ISO and IMG files are played."
+msgstr "Façon de lire les fichiers ISO et IMG."
 
-#: ../MC_AudioPlayer.py:998
-msgid "Greek"
-msgstr ""
+msgid "Information"
+msgstr "Informations"
 
-#: ../MC_AudioPlayer.py:999
-msgid "Hardcore"
-msgstr ""
+msgid "Information about the plugin"
+msgstr "Informations sur le plugin"
 
-#: ../MC_AudioPlayer.py:1000
-msgid "Hardrock"
-msgstr ""
+msgid "Internal flash"
+msgstr "Mémoire interne"
 
-#: ../MC_AudioPlayer.py:1001
-msgid "Hiphop"
-msgstr ""
+msgid "License"
+msgstr "Licence"
 
-#: ../skins/defaultHD/skin.xml
-msgid "Home"
-msgstr ""
+msgid "Light source"
+msgstr "Source de lumière"
 
-#: ../MC_AudioPlayer.py:1002
-msgid "House"
-msgstr ""
+msgid "List of storage devices"
+msgstr "Liste des périphériques de stockage"
 
-#: ../MC_AudioPlayer.py:1003
-msgid "India"
-msgstr ""
+msgid "Lists videos that were not watched to the end in the menu under 'Continue watching'."
+msgstr "Affiche les vidéos non terminées dans le menu sous « Continuer à regarder »."
 
-#: ../MC_AudioPlayer.py:1004
-msgid "Indie"
-msgstr ""
+msgid "Load"
+msgstr "Charger"
 
-#: ../MC_AudioPlayer.py:1005
-msgid "Industrial"
-msgstr ""
+msgid "Load a playlist"
+msgstr "Charger une liste de lecture"
 
-#: ../MC_Settings.py:113
-msgid "Installing Service"
-msgstr ""
-
-#: ../MC_AudioPlayer.py:1006
-msgid "Instrumental"
-msgstr ""
-
-#: ../MC_AudioPlayer.py:1007
-msgid "Italian"
-msgstr ""
-
-#: ../MC_AudioPlayer.py:1008
-msgid "Jazz"
-msgstr ""
-
-#: ../MC_AudioPlayer.py:1009
-msgid "Jpop"
-msgstr ""
-
-#: ../MC_AudioPlayer.py:1010
-msgid "Jungle"
-msgstr ""
-
-#: ../MC_AudioPlayer.py:1011
-msgid "Latin"
-msgstr ""
-
-#: ../MC_AudioPlayer.py:1012
-msgid "Lounge"
-msgstr ""
-
-#: ../MC_AudioPlayer.py:200 ../MC_AudioPlayer.py:1438
-#: ../skins/defaultHD/skin.xml
 msgid "Lyrics"
 msgstr "Paroles"
 
-#: ../skins/defaultHD/skin.xml
-msgid "Media Center - VLC Favorites"
-msgstr ""
+msgid "Lyrics from lrclib.net"
+msgstr "Paroles de lrclib.net"
 
-#: ../skins/defaultHD/skin.xml
-msgid "Media Center - VLC Player - Serverlist"
-msgstr ""
+msgid "Lyrics from the file"
+msgstr "Paroles du fichier"
 
-#: ../MC_AudioPlayer.py:1013
-msgid "Metal"
-msgstr ""
+msgid "Media Center"
+msgstr "Media Center"
 
-#: ../MC_AudioPlayer.py:1014
-msgid "Mixed"
-msgstr ""
+msgid "Media Center Settings"
+msgstr "Paramètres du media center"
 
-#: ../MC_VideoPlayer.py:149
+msgid "Menu"
+msgstr "Menu"
+
+msgid "Metering"
+msgstr "Mesure"
+
+msgid "Model"
+msgstr "Modèle"
+
+msgid "Move down"
+msgstr "Vers le bas"
+
+msgid "Move up"
+msgstr "Vers le haut"
+
 msgid "Movie"
-msgstr ""
+msgstr "Film"
 
-#: ../setup.xml
-#, fuzzy
+msgid "Movies and series"
+msgstr "Films et séries"
+
 msgid "Music"
-msgstr "Ma Musique"
+msgstr "Musique"
 
-#: ../skins/defaultHD/skin.xml
-#, fuzzy
-msgid "Music Playlist"
-msgstr "Sauvegarder la liste de lecture"
+msgid "Music, videos, pictures and web radio"
+msgstr "Musique, vidéos, images et radio web"
 
-#: ../MC_AudioPlayer.py:1015
-#, fuzzy
-msgid "Musical"
-msgstr "Ma Musique"
-
-#: ../plugin.py:59 ../plugin.py:77
 msgid "My Music"
-msgstr "Ma Musique"
+msgstr "Ma musique"
 
-#: ../plugin.py:80
 msgid "My Pictures"
-msgstr "Mes Images"
+msgstr "Mes images"
 
-#: ../plugin.py:78
 msgid "My Videos"
-msgstr "Mes Vidéos"
+msgstr "Mes vidéos"
 
-#: ../MC_VLCPlayer.py:652
-msgid "Name"
-msgstr ""
-
-#: ../MC_AudioPlayer.py:39 ../MC_VideoPlayer.py:39
 msgid "Name ascending"
-msgstr ""
+msgstr "Nom croissant"
 
-#: ../MC_AudioPlayer.py:40 ../MC_VideoPlayer.py:40
 msgid "Name descending"
-msgstr ""
+msgstr "Nom décroissant"
 
-#: ../MC_VLCPlayer.py:613
-msgid "Name:"
-msgstr ""
+msgid "Name of the playlist"
+msgstr "Nom de la liste de lecture"
 
-#: ../MC_AudioPlayer.py:1532
+msgid "Name of the station"
+msgstr "Nom de la station"
+
+msgid "Next part"
+msgstr "Partie suivante"
+
+msgid "Next picture"
+msgstr "Image suivante"
+
+msgid "Next title"
+msgstr "Titre suivant"
+
+msgid "Next video"
+msgstr "Vidéo suivante"
+
+msgid "No PIN is set in the parental control of the receiver. Please set one there first."
+msgstr "Aucun code PIN n'est défini dans le contrôle parental du récepteur. Veuillez d'abord en définir un."
+
 msgid "No lyrics found"
 msgstr "Aucune parole trouvée"
 
-#: ../skins/defaultHD/skin.xml
-msgid "OK / Play"
-msgstr ""
+msgid "No lyrics found: artist or title is unknown"
+msgstr "Aucune parole trouvée : artiste ou titre inconnu"
 
-#: ../MC_AudioPlayer.py:1016
-msgid "Oldies"
-msgstr ""
+msgid "Nothing found."
+msgstr "Rien trouvé."
 
-#: ../MC_AudioPlayer.py:1017
-msgid "Opera"
-msgstr ""
+msgid "Nothing found. The blue key searches with another title."
+msgstr "Rien trouvé. La touche bleue cherche avec un autre titre."
 
-#: ../MC_VideoPlayer.py:387
-msgid "Overview"
-msgstr ""
+msgid "One page down"
+msgstr "Page suivante"
 
-#: ../MC_VideoPlayer.py:404
-msgid "Overwrite TXT"
-msgstr ""
+msgid "One page up"
+msgstr "Page précédente"
 
-#: ../skins/defaultHD/skin.xml
-msgid "Pic Viewer"
-msgstr ""
+msgid "One title"
+msgstr "Un titre"
 
-#: ../setup.xml
-#, fuzzy
+msgid "Only JPEG pictures can be turned."
+msgstr "Seules les images JPEG peuvent être tournées."
+
+msgid "Only if the title has no cover of its own. Artist and title are sent to iTunes and Deezer."
+msgstr "Seulement si le titre n'a pas de pochette. L'artiste et le titre sont envoyés à iTunes et Deezer."
+
+msgid "Only if the title has no lyrics of its own. Artist and title are sent to lrclib.net when the lyrics are opened."
+msgstr "Seulement si le titre n'a pas de paroles. L'artiste et le titre sont envoyés à lrclib.net à l'ouverture des paroles."
+
+msgid "Open the menu"
+msgstr "Ouvrir le menu"
+
+msgid "Open the selected part"
+msgstr "Ouvrir la partie sélectionnée"
+
+msgid "Open the settings"
+msgstr "Ouvrir les paramètres"
+
+msgid "Opens the media center only with the PIN that is set in the parental control of the receiver."
+msgstr "N'ouvre le media center qu'avec le code PIN défini dans le contrôle parental du récepteur."
+
+msgid "Order of the files in the list. The number of a track is taken as a number."
+msgstr "Ordre des fichiers dans la liste. Les numéros de piste sont triés comme des nombres."
+
+msgid "Order of the files in the list. The number of an episode is taken as a number."
+msgstr "Ordre des fichiers dans la liste. Les numéros d'épisode sont triés comme des nombres."
+
+msgid "Order of the pictures in the list and in the slide show."
+msgstr "Ordre des images dans la liste et dans le diaporama."
+
+msgid "Orientation"
+msgstr "Orientation"
+
+msgid "Original"
+msgstr "Original"
+
+msgid "Other hits"
+msgstr "Autres résultats"
+
+msgid "Other title"
+msgstr "Autre titre"
+
+msgid "Own pictures: put them as JPG or PNG into a folder below /hdd/saver."
+msgstr "Vos images : placez-les en JPG ou PNG dans un dossier sous /hdd/saver."
+
+msgid "Parent directory"
+msgstr "Dossier parent"
+
 msgid "Picture Settings"
-msgstr "Paramètres"
+msgstr "Paramètres des images"
 
-#: ../skins/defaultHD/skin.xml
 msgid "Picture Viewer"
-msgstr ""
+msgstr "Visionneuse d'images"
 
-#: ../skins/defaultHD/skin.xml
-msgid "Play / Pause"
-msgstr ""
+msgid "Pictures"
+msgstr "Images"
 
-#: ../MC_VideoPlayer.py:509
-msgid "Play DVD as:"
-msgstr ""
+msgid "Pictures of the plugin"
+msgstr "Images du plugin"
 
-#: ../skins/defaultHD/skin.xml
-msgid "Playlist/Filelist"
-msgstr ""
+msgid "Play / pause"
+msgstr "Lecture / pause"
 
-#: ../MC_AudioPlayer.py:1306
-msgid "Please enter filename (empty = use current date)"
-msgstr "Merci d'entrer un nom de fichier (vide = utiliser les données courantes)"
+msgid "Play DVD images as"
+msgstr "Lire les images DVD comme"
 
-#: ../MC_VideoPlayer.py:156
-#, fuzzy
+msgid "Play the next video of the folder"
+msgstr "Lire la vidéo suivante du dossier"
+
+msgid "Play the station or open the list"
+msgstr "Lire la station ou ouvrir la liste"
+
+msgid "Play the title"
+msgstr "Lire le titre"
+
+msgid "Play the title or open the folder"
+msgstr "Lire le titre ou ouvrir le dossier"
+
+msgid "Play the video"
+msgstr "Lire la vidéo"
+
+msgid "Play the video or open the folder"
+msgstr "Lire la vidéo ou ouvrir le dossier"
+
+msgid "Playlist"
+msgstr "Liste de lecture"
+
+msgid "Plays music during the slide show."
+msgstr "Joue de la musique pendant le diaporama."
+
+msgid "Plays the titles of the folder or playlist in random order."
+msgstr "Lit les titres du dossier ou de la liste dans un ordre aléatoire."
+
 msgid "Please select"
-msgstr "Merci de choisir une liste de lecture..."
+msgstr "Veuillez sélectionner"
 
-#: ../MC_AudioPlayer.py:1348
-msgid "Please select a playlist to delete..."
-msgstr "Merci de sélectionner une liste de lecture a effacer..."
+msgid "Please wait..."
+msgstr "Veuillez patienter..."
 
-#: ../MC_AudioPlayer.py:1327
-msgid "Please select a playlist..."
-msgstr "Merci de choisir une liste de lecture..."
+msgid "Popular stations"
+msgstr "Stations populaires"
 
-#: ../MC_Settings.py:83
-msgid "Please wait whilst feeds state is checked."
-msgstr ""
+msgid "Popular stations worldwide"
+msgstr "Stations populaires dans le monde"
 
-#: ../MC_AudioPlayer.py:1018
-msgid "Polish"
-msgstr ""
+msgid "Press OK to select a title or a playlist."
+msgstr "Appuyez sur OK pour choisir un titre ou une liste de lecture."
 
-#: ../MC_AudioPlayer.py:1019
-msgid "Polka"
-msgstr ""
+msgid "Previous part"
+msgstr "Partie précédente"
 
-#: ../MC_AudioPlayer.py:955
-msgid "Pop"
-msgstr ""
+msgid "Previous picture"
+msgstr "Image précédente"
 
-#: ../MC_AudioPlayer.py:1020
-msgid "Portugal"
-msgstr ""
+msgid "Previous title"
+msgstr "Titre précédent"
 
-#: ../MC_AudioPlayer.py:1021
-msgid "Progressive"
-msgstr ""
+msgid "Previous video"
+msgstr "Vidéo précédente"
 
-#: ../MC_AudioPlayer.py:1022
-msgid "Punk"
-msgstr ""
+msgid "Remember started videos"
+msgstr "Mémoriser les vidéos commencées"
 
-#: ../MC_AudioPlayer.py:1023
-msgid "Quran"
-msgstr ""
+msgid "Remove"
+msgstr "Retirer"
 
-#: ../MC_AudioPlayer.py:1024
-msgid "Rap"
-msgstr ""
+msgid "Remove from favourites"
+msgstr "Retirer des favoris"
 
-#: ../MC_VLCPlayer.py:95
-msgid "Really delete this Server?"
-msgstr "Voulez-vous vraiment effacer ce serveur?"
+msgid "Remove the title from the playlist"
+msgstr "Retirer le titre de la liste de lecture"
 
-#: ../MC_VLCPlayer.py:528
-msgid "Really delete this favorite?"
-msgstr "Voulez-vous vraiment effacer ce favori?"
+msgid "Repeat"
+msgstr "Répéter"
 
-#: ../MC_AudioPlayer.py:1025
-msgid "Reggae"
-msgstr ""
+msgid "Repeat: all"
+msgstr "Répéter : tout"
 
-#: ../MC_AudioPlayer.py:1527
-#, python-format
-msgid "Response -> lyrics for: %s (%s)"
-msgstr "Réponse -> Parole pour %s (%s)"
+msgid "Repeat: off"
+msgstr "Répéter : non"
 
-#: ../MC_AudioPlayer.py:1026
-msgid "Retro"
-msgstr ""
+msgid "Repeat: title"
+msgstr "Répéter : titre"
 
-#: ../MC_AudioPlayer.py:1027
-msgid "Rnb"
-msgstr ""
+msgid "Save"
+msgstr "Enregistrer"
 
-#: ../MC_AudioPlayer.py:956
-msgid "Rock"
-msgstr ""
+msgid "Save cover and information"
+msgstr "Enregistrer la jaquette et les informations"
 
-#: ../MC_AudioPlayer.py:1028
-msgid "Romanian"
-msgstr ""
+msgid "Save the playlist"
+msgstr "Enregistrer la liste de lecture"
 
-#: ../MC_AudioPlayer.py:1029
-msgid "Salsa"
-msgstr ""
+msgid "Saves the thumbnails next to the pictures, in the folder .Thumbnails."
+msgstr "Enregistre les miniatures à côté des images, dans le dossier .Thumbnails."
 
-#: ../MC_VideoPlayer.py:223
-msgid "Save Movie Info"
-msgstr ""
-
-#: ../MC_AudioPlayer.py:1306
-msgid "Save Playlist"
-msgstr "Sauvegarder la liste de lecture"
-
-#: ../MC_VideoPlayer.py:406
-msgid "Save as EIT"
-msgstr ""
-
-#: ../MC_VideoPlayer.py:401
-msgid "Save as TXT"
-msgstr ""
-
-#: ../setup.xml
 msgid "Scaling Mode"
-msgstr ""
+msgstr "Mode de mise à l'échelle"
 
-#: ../MC_AudioPlayer.py:1030
-msgid "Schlager"
-msgstr ""
+msgid "Screensaver"
+msgstr "Écran de veille"
 
-#: ../MC_AudioPlayer.py:1640
-#, fuzzy
-msgid "Screensaver Enable:"
-msgstr "Interval de l'économiseur d'écran"
+msgid "Search"
+msgstr "Recherche"
 
-#: ../MC_AudioPlayer.py:1641
-msgid "Screensaver Interval"
-msgstr "Interval de l'économiseur d'écran"
+msgid "Search covers for all videos of the folder"
+msgstr "Chercher les jaquettes de toutes les vidéos du dossier"
 
-#: ../MC_AudioPlayer.py:1642
-#, fuzzy
-msgid "Screensaver Style:"
-msgstr "Interval de l'économiseur d'écran"
+msgid "Search covers on the Internet"
+msgstr "Chercher les pochettes sur Internet"
 
-#: ../setup.xml
+msgid "Search for a station"
+msgstr "Chercher une station"
+
+msgid "Search for a video"
+msgstr "Chercher une vidéo"
+
+msgid "Search for title or folder"
+msgstr "Chercher un titre ou un dossier"
+
+msgid "Search in this folder"
+msgstr "Chercher dans ce dossier"
+
+msgid "Search information and cover on the Internet"
+msgstr "Chercher les informations et la jaquette sur Internet"
+
+msgid "Search lyrics on the Internet"
+msgstr "Chercher les paroles sur Internet"
+
+msgid "Search result"
+msgstr "Résultat de la recherche"
+
+#, python-format
+msgid "Search the cover of %d video on TMDB and save it next to the video?"
+msgid_plural "Search the covers of %d videos on TMDB and save them next to the videos?"
+msgstr[0] "Chercher la jaquette de %d vidéo sur TMDB et l'enregistrer à côté ?"
+msgstr[1] "Chercher les jaquettes de %d vidéos sur TMDB et les enregistrer à côté ?"
+
+msgid "Search with another title"
+msgstr "Chercher avec un autre titre"
+
+#, python-format
+msgid "Searching for covers: %d of %d"
+msgstr "Recherche des jaquettes : %d sur %d"
+
+msgid "Searching for lyrics..."
+msgstr "Recherche des paroles..."
+
+msgid "Select"
+msgstr "Sélectionner"
+
+msgid "Select another hit"
+msgstr "Choisir un autre résultat"
+
 msgid "Select music"
-msgstr ""
+msgstr "Choisir la musique"
 
-#: ../MC_VideoPlayer.py:151
 msgid "Series"
-msgstr ""
+msgstr "Série"
 
-#: ../MC_AudioPlayer.py:681 ../MC_PictureViewer.py:176 ../MC_VideoPlayer.py:211
-#: ../plugin.py:83 ../skins/defaultHD/skin.xml
 msgid "Settings"
 msgstr "Paramètres"
 
-#: ../MC_Settings.py:58
-msgid "Show MC in Extension-Menu"
-msgstr ""
+msgid "Several hits"
+msgstr "Plusieurs résultats"
 
-#: ../MC_Settings.py:57
-msgid "Show MC in Main-Menu"
-msgstr ""
+#, python-format
+msgid "Shifted by %.1f seconds"
+msgstr "Décalé de %.1f secondes"
 
-#: ../MC_VideoPlayer.py:216 ../MC_VideoPlayer.py:311
-msgid "Show Movie Info"
-msgstr ""
+msgid "Show in the extensions menu"
+msgstr "Afficher dans le menu des extensions"
 
-#: ../MC_AudioPlayer.py:45 ../MC_VideoPlayer.py:43
+msgid "Show in the main menu"
+msgstr "Afficher dans le menu principal"
+
+msgid "Show the Exif data"
+msgstr "Afficher les données Exif"
+
+msgid "Show the lines earlier"
+msgstr "Afficher les lignes plus tôt"
+
+msgid "Show the lines later"
+msgstr "Afficher les lignes plus tard"
+
+msgid "Show the lyrics"
+msgstr "Afficher les paroles"
+
+msgid "Show the picture"
+msgstr "Afficher l'image"
+
+msgid "Show the picture or open the folder"
+msgstr "Afficher l'image ou ouvrir le dossier"
+
+msgid "Show the playlist"
+msgstr "Afficher la liste de lecture"
+
+msgid "Show the thumbnails"
+msgstr "Afficher les miniatures"
+
+msgid "Show the videos of the folder with their covers"
+msgstr "Afficher les vidéos du dossier avec leurs jaquettes"
+
+msgid "Shows number and name of the picture in full size."
+msgstr "Affiche le numéro et le nom de l'image en plein écran."
+
+msgid "Shows pictures in full size while music is playing."
+msgstr "Affiche des images en plein écran pendant la musique."
+
+msgid "Shows the media servers of the network in /media/upnp. Needs the program djmount, which is installed if it is missing."
+msgstr "Affiche les serveurs multimédias du réseau dans /media/upnp. Nécessite le programme djmount, installé s'il manque."
+
+msgid "Shuffle"
+msgstr "Lecture aléatoire"
+
+msgid "Size"
+msgstr "Taille"
+
 msgid "Size ascending"
-msgstr ""
+msgstr "Taille croissante"
 
-#: ../MC_AudioPlayer.py:46 ../MC_VideoPlayer.py:44
 msgid "Size descending"
-msgstr ""
+msgstr "Taille décroissante"
 
-#: ../MC_AudioPlayer.py:1031
-msgid "Ska"
-msgstr ""
+msgid "Size in which covers are loaded from TMDB and saved next to the video."
+msgstr "Taille des jaquettes chargées depuis TMDB et enregistrées à côté de la vidéo."
 
-#: ../setup.xml
+msgid "Size of the covers"
+msgstr "Taille des jaquettes"
+
+msgid "Skin"
+msgstr "Skin"
+
+msgid "Slide show"
+msgstr "Diaporama"
+
 msgid "Slideshow Interval (sec.)"
-msgstr "Interval du diaporama (sec.)"
+msgstr "Intervalle du diaporama (s)"
 
-#: ../MC_AudioPlayer.py:1032
-msgid "Smooth_jazz"
-msgstr ""
+msgid "Sort files by"
+msgstr "Trier les fichiers par"
 
-#: ../MC_Settings.py:96
-msgid "Sorry feeds are down for maintenance, please try again later."
-msgstr ""
+msgid "Source code"
+msgstr "Code source"
 
-#: ../MC_AudioPlayer.py:1033
-msgid "Soul"
-msgstr ""
+msgid "Start and change after (sec.)"
+msgstr "Démarrage et changement après (s)"
 
-#: ../MC_AudioPlayer.py:1034
-msgid "Soundtrack"
-msgstr ""
+msgid "Start from the beginning"
+msgstr "Reprendre depuis le début"
 
-#: ../MC_AudioPlayer.py:1035
-msgid "Spain"
-msgstr ""
+msgid "Start or stop the slide show"
+msgstr "Démarrer ou arrêter le diaporama"
 
-#: ../MC_AudioPlayer.py:1036
-msgid "Spiritual"
-msgstr ""
+msgid "Start the slide show"
+msgstr "Démarrer le diaporama"
 
-#: ../MC_AudioPlayer.py:1037
-msgid "Sport"
-msgstr ""
+msgid "Starts again with the first picture after the last one."
+msgstr "Recommence par la première image après la dernière."
 
-#: ../MC_AudioPlayer.py:1038
-msgid "Swing"
-msgstr ""
+msgid "Station"
+msgstr "Station"
 
-#: ../MC_AudioPlayer.py:1039
-msgid "Symphonic"
-msgstr ""
+msgid "Stop"
+msgstr "Arrêter"
 
-#: ../MC_AudioPlayer.py:1040
-msgid "Talk"
-msgstr ""
+msgid "TMDB does not answer."
+msgstr "TMDB ne répond pas."
 
-#: ../MC_AudioPlayer.py:1041
-msgid "Techno"
-msgstr ""
+msgid "The entry in the extensions menu changes after a restart of the GUI."
+msgstr "L'entrée du menu des extensions change après un redémarrage de l'interface."
 
-#: ../MC_AudioPlayer.py:593 ../MC_AudioPlayer.py:917
+msgid "The entry in the main menu changes after a restart of the GUI."
+msgstr "L'entrée du menu principal change après un redémarrage de l'interface."
+
+msgid "The file was not deleted."
+msgstr "Le fichier n'a pas été supprimé."
+
+msgid "The installation failed. UPnP stays off."
+msgstr "L'installation a échoué. UPnP reste désactivé."
+
+msgid "The playlist already exists. Overwrite it?"
+msgstr "La liste de lecture existe déjà. La remplacer ?"
+
+msgid "The playlist is empty or cannot be read."
+msgstr "La liste de lecture est vide ou illisible."
+
+msgid "The playlist was not saved."
+msgstr "La liste de lecture n'a pas été enregistrée."
+
+msgid "The program djmount is needed for UPnP. Install it now?"
+msgstr "Le programme djmount est nécessaire pour UPnP. L'installer maintenant ?"
+
 #, python-format
-msgid "This Dreambox can't decode %s video streams!"
-msgstr "Ce récepteur ne sait pas décoder un stream vidéo %s!"
+msgid "The receiver cannot decode %s."
+msgstr "Le récepteur ne peut pas décoder %s."
 
-#: ../setup.xml
+msgid "The video already has a cover or information. Overwrite it?"
+msgstr "La vidéo a déjà une jaquette ou des informations. Les remplacer ?"
+
+msgid "There is no description."
+msgstr "Il n'y a pas de description."
+
+msgid "There is no saved playlist."
+msgstr "Il n'y a pas de liste enregistrée."
+
+msgid "There is no video that was started."
+msgstr "Il n'y a pas de vidéo commencée."
+
+msgid "This picture cannot be shown."
+msgstr "Cette image ne peut pas être affichée."
+
+msgid "This picture has no Exif data."
+msgstr "Cette image n'a pas de données Exif."
+
+msgid "This plugin uses the TMDB API but is not endorsed or certified by TMDB."
+msgstr "Ce plugin utilise l'API TMDB mais n'est ni approuvé ni certifié par TMDB."
+
 msgid "Thumbnail Height"
-msgstr "Hauteur des vignettes"
+msgstr "Hauteur des miniatures"
 
-#: ../setup.xml
 msgid "Thumbnail Width"
-msgstr "Largeur des vignettes"
+msgstr "Largeur des miniatures"
 
-#: ../MC_AudioPlayer.py:477 ../MC_AudioPlayer.py:864
-msgid "Title: "
-msgstr "Titre:"
+msgid "Thumbnails"
+msgstr "Miniatures"
 
-#: ../MC_AudioPlayer.py:954
-msgid "Top_40"
-msgstr ""
+msgid "Time for each picture of the slide show."
+msgstr "Durée de chaque image du diaporama."
 
-#: ../MC_AudioPlayer.py:1042
-msgid "Trance"
-msgstr ""
+msgid "Time without a key until the screensaver starts, also the time for each picture."
+msgstr "Temps sans touche avant l'écran de veille, aussi la durée de chaque image."
 
-#: ../MC_AudioPlayer.py:1043
-msgid "Turk"
-msgstr ""
+msgid "Title"
+msgstr "Titre"
 
-#: ../MC_Settings.py:59
-msgid "UPNP Enabled"
-msgstr ""
+msgid "Title of the movie or series"
+msgstr "Titre du film ou de la série"
 
-#: ../MC_AudioPlayer.py:1044
-msgid "Urban"
-msgstr ""
+msgid "Turn pictures"
+msgstr "Tourner les images"
 
-#: ../MC_AudioPlayer.py:1045
-msgid "Usa"
-msgstr ""
+msgid "Turn shuffle off"
+msgstr "Désactiver la lecture aléatoire"
 
-#: ../skins/defaultHD/skin.xml
-#, fuzzy
-msgid "VLC Favorites"
-msgstr "Favoris"
+msgid "Turn shuffle on"
+msgstr "Activer la lecture aléatoire"
 
-#: ../skins/defaultHD/skin.xml
-msgid "VLC Player - Medialist"
-msgstr ""
+msgid "Turn the picture to the right"
+msgstr "Tourner l'image vers la droite"
 
-#: ../skins/defaultHD/skin.xml
-msgid "VLC Player - Serverlist"
-msgstr ""
+msgid "Turns pictures as the camera has noted it in the Exif data. The yellow key turns a picture by hand."
+msgstr "Tourne les images selon les données Exif de l'appareil. La touche jaune tourne une image à la main."
 
-#: ../MC_AudioPlayer.py:1046
-msgid "Various"
-msgstr ""
+msgid "Use UPnP servers"
+msgstr "Utiliser les serveurs UPnP"
 
-#: ../skins/defaultHD/skin.xml
+msgid "Use as own country"
+msgstr "Utiliser comme pays"
+
+msgid "Version"
+msgstr "Version"
+
 msgid "Video Player"
-msgstr ""
+msgstr "Lecteur vidéo"
 
-#: ../skins/defaultHD/skin.xml
 msgid "Video Player Settings"
-msgstr ""
+msgstr "Paramètres du lecteur vidéo"
 
-#: ../skins/defaultHD/skin.xml
-msgid "VideoPlayerSettings"
-msgstr ""
+#, python-format
+msgid "Watched up to %s"
+msgstr "Vu jusqu'à %s"
 
-#: ../MC_AudioPlayer.py:1047
-msgid "Wave"
-msgstr ""
-
-#: ../skins/defaultHD/skin.xml
-msgid "Web Download"
-msgstr ""
-
-#: ../plugin.py:81 ../skins/defaultHD/skin.xml
 msgid "Web Radio"
-msgstr ""
+msgstr "Radio web"
 
-#: ../MC_AudioPlayer.py:1048
-msgid "Worldmusic"
-msgstr ""
+msgid "Web radio"
+msgstr "Radio web"
 
-#: ../MC_AudioPlayer.py:1221
-msgid "You have to close playlist before you can go to the next song while playing from file browser."
-msgstr "Vous devez fermer la liste de lecture avant d'aller à la chanson suivante lorsque vous la lisez depuis le gestionnaire de fichier."
+msgid "What is played after the end of a title. Off: up to the end of the folder or playlist."
+msgstr "Ce qui est lu après la fin d'un titre. Désactivé : jusqu'à la fin du dossier ou de la liste."
 
-#: ../MC_AudioPlayer.py:1234
-msgid "You have to close playlist before you can go to the previous song while playing from file browser."
-msgstr "Vous devez fermer la liste de lecture avant d'aller à la chanson précédente lorsque vous la lisez depuis le gestionnaire de fichier."
+msgid "Width of the thumbnails."
+msgstr "Largeur des miniatures."
 
-#: ../MC_Settings.py:94
-#, python-format
-msgid "Your %s %s is not connected to the internet, please check your network settings and try again."
-msgstr ""
+msgid "Year"
+msgstr "Année"
 
-#: ../MC_Settings.py:98
-#, python-format
-msgid ""
-"Your %s %s will be restarted after the installation of service\n"
-"Ready to install %s ?"
-msgstr ""
-
-#: ../skins/defaultHD/skin.xml
-#, fuzzy
-msgid "Zur Playlist"
-msgstr "Sauvegarder la liste de lecture"
-
-#: ../MC_AudioPlayer.py:615
-msgid "add all files in directory to playlist"
-msgstr "ajouter tous les fichiers d'un répertoire dans la liste de lecture"
-
-#: ../MC_AudioPlayer.py:610
-msgid "add directory to playlist"
-msgstr "ajouter le répertoire à la liste de lecture"
-
-#: ../MC_AudioPlayer.py:613
-msgid "add file to playlist"
-msgstr "ajouter un fichier à la liste de lecture"
-
-#: ../MC_AudioPlayer.py:614
-msgid "add file to playlist and play"
-msgstr "ajouter un fichier à la liste de lecture et le lire"
-
-#: ../setup.xml
 msgid "backgroundcolor"
-msgstr "Couleur de fond"
+msgstr "Couleur d'arrière-plan"
 
-#: ../MC_PictureViewer.py:20
 msgid "better"
 msgstr "meilleur"
 
-#: ../MC_PictureViewer.py:26 ../MC_PictureViewer.py:27
 msgid "black"
 msgstr "noir"
 
-#: ../MC_PictureViewer.py:26 ../MC_PictureViewer.py:27
 msgid "blue"
 msgstr "bleu"
 
-#: ../MC_PictureViewer.py:23
 msgid "by Exif"
-msgstr ""
+msgstr "selon Exif"
 
-#: ../MC_AudioPlayer.py:1368
-msgid "clear playlist"
-msgstr "Vider la liste de lecture"
-
-#: ../MC_AudioPlayer.py:51
-msgid "default"
-msgstr ""
-
-#: ../MC_AudioPlayer.py:611
-msgid "delete directory"
-msgstr "effacer répertoire"
-
-#: ../MC_AudioPlayer.py:616
-msgid "delete file"
-msgstr "effacer fichier"
-
-#: ../MC_AudioPlayer.py:1367
-msgid "delete from playlist"
-msgstr "effacer de la liste de lecture"
-
-#: ../MC_AudioPlayer.py:1371
-msgid "delete saved playlist"
-msgstr "effacer la liste de lecture sauvegardée"
-
-#: ../MC_PictureViewer.py:573
-msgid "filename"
-msgstr "nom du fichier"
-
-#: ../MC_PictureViewer.py:26 ../MC_PictureViewer.py:27
 msgid "green"
 msgstr "vert"
 
-#: ../MC_AudioPlayer.py:1369
-msgid "load playlist"
-msgstr "Charge une liste de lecture"
+msgid "lrclib.net does not answer"
+msgstr "lrclib.net ne répond pas"
 
-#: ../MC_PictureViewer.py:23
-msgid "manual"
-msgstr "manuel"
+msgid "medium"
+msgstr "moyen"
 
-#: ../MC_PictureViewer.py:23
 msgid "none"
-msgstr ""
+msgstr "non"
 
-#: ../MC_PictureViewer.py:410
-msgid "please wait, loading picture..."
-msgstr "Merci de patienter, chargement des images..."
+msgid "off"
+msgstr "non"
 
-#: ../MC_Settings.py:112
-#, fuzzy
-msgid "please wait..."
-msgstr "Merci de patienter, chargement des images..."
+msgid "radio-browser.info does not answer."
+msgstr "radio-browser.info ne répond pas."
 
-#: ../MC_PictureViewer.py:26 ../MC_PictureViewer.py:27
 msgid "red"
 msgstr "rouge"
 
-#: ../MC_AudioPlayer.py:1370
-msgid "save playlist"
-msgstr "Sauvegarder la liste de lecture"
-
-#: ../setup.xml
 msgid "show Infoline"
-msgstr "afficher la ligne info"
+msgstr "Afficher la ligne d'information"
 
-#: ../MC_PictureViewer.py:20
 msgid "simple"
 msgstr "simple"
 
-#: ../setup.xml
 msgid "slide picture in loop"
-msgstr ""
+msgstr "Diaporama en boucle"
 
-#: ../setup.xml
+msgid "small"
+msgstr "petit"
+
 msgid "textcolor"
-msgstr "couleur du texte"
+msgstr "Couleur du texte"
 
-#: ../MC_PictureViewer.py:26 ../MC_PictureViewer.py:27
 msgid "yellow"
 msgstr "jaune"

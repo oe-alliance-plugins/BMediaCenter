@@ -1,649 +1,473 @@
-from enigma import ePicLoad, eTimer, getDesktop, iPlayableService, eServiceReference
+from os.path import basename, isfile, join, splitext
+
+from enigma import ePicLoad, eTimer, getDesktop, iPlayableService
+
+from Components.ActionMap import HelpableActionMap
+from Components.config import config
 from Components.Label import Label
-from Components.Button import Button
-from Components.FileList import FileList
-from Components.Sources.List import List
-from Components.AVSwitch import AVSwitch
-from Components.ActionMap import ActionMap, HelpableActionMap
-from Components.ServiceEventTracker import ServiceEventTracker, InfoBarBase
-from Components.Pixmap import Pixmap, MovingPixmap
-from Components.config import config, ConfigSubsection, ConfigInteger, ConfigSelection, ConfigEnableDisable, ConfigText
-from Screens.Screen import Screen
-from Screens.Setup import Setup
-from Screens.MessageBox import MessageBox
+from Components.Pixmap import Pixmap
+from Components.ServiceEventTracker import ServiceEventTracker
+from Components.Sources.StaticText import StaticText
 from Screens.HelpMenu import HelpableScreen
-from Screens.InfoBarGenerics import InfoBarSeek, InfoBarNotifications
-from Tools.Directories import resolveFilename, pathExists, SCOPE_MEDIA
+from Screens.MessageBox import MessageBox
+from Screens.Screen import Screen
 
-config.plugins.mc_pp = ConfigSubsection()
-config.plugins.mc_pp.slidetime = ConfigInteger(default=10, limits=(5, 60))
-config.plugins.mc_pp.resize = ConfigSelection(default="0", choices=[("0", _("simple")), ("1", _("better"))])
-config.plugins.mc_pp.cache = ConfigEnableDisable(default=True)
-config.plugins.mc_pp.lastDir = ConfigText(default=resolveFilename(SCOPE_MEDIA))
-config.plugins.mc_pp.rotate = ConfigSelection(default="0", choices=[("0", _("none")), ("1", _("manual")), ("2", _("by Exif"))])
-config.plugins.mc_pp.ThumbWidth = ConfigInteger(default=145, limits=(1, 999))
-config.plugins.mc_pp.ThumbHeight = ConfigInteger(default=120, limits=(1, 999))
-config.plugins.mc_pp.bgcolor = ConfigSelection(default="#00000000", choices=[("#00000000", _("black")), ("#009eb9ff", _("blue")), ("#00ff5a51", _("red")), ("#00ffe875", _("yellow")), ("#0038FF48", _("green"))])
-config.plugins.mc_pp.textcolor = ConfigSelection(default="#0038FF48", choices=[("#00000000", _("black")), ("#009eb9ff", _("blue")), ("#00ff5a51", _("red")), ("#00ffe875", _("yellow")), ("#0038FF48", _("green"))])
-config.plugins.mc_pp.framesize = ConfigInteger(default=30, limits=(5, 99))
-config.plugins.mc_pp.infoline = ConfigEnableDisable(default=True)
-config.plugins.mc_pp.loop = ConfigEnableDisable(default=True)
-config.plugins.mc_pp.music = ConfigText(default=resolveFilename(SCOPE_MEDIA))
-config.plugins.mc_pp.musicenable = ConfigEnableDisable(default=False)
-mcpath = "/usr/lib/enigma2/python/Plugins/Extensions/BMediaCenter/"
+from . import _
+from .common import PICTURE, PLAYLIST, TMPDIR, MediaList, PictureBox, TileLoader, deleteFile, scale, serviceReference
+from .playqueue import PlayQueue
+from .tags import rotatedCopy
+
+JPEG_FILES = (".jpg", ".jpeg", ".jpe")
+EXIF_FILES = (*JPEG_FILES, ".png")
+EXIF_NAMES = (  # The order of ePicLoad.getInfo(), without the name of the file. None is not shown.
+	_("Exif version"), _("Camera"), _("Model"), _("Date / time"), _("Size"), _("Flash"), _("Orientation"), _("Comment"), _("Metering"), _("Exposure program"), _("Light source"),
+	None, "ISO", None, None, None, None, _("Exposure time"), _("Exposure bias"), _("Distance"), None, _("Aperture")
+)
 
 
-def getAspect():
-	val = AVSwitch().getAspectRatioSetting()
-	return val / 2
+def exifLines(path):
+	"""List of (name, value)"""
+	values = ePicLoad().getInfo(path) if splitext(path)[1].lower() in EXIF_FILES else ()
+	if not values or len(values) <= len(EXIF_NAMES):  # Shorter without Exif data
+		return []
+	return [(name, exifValue(value)) for name, value in zip(EXIF_NAMES, values[1:]) if name and exifValue(value)]
 
 
-def getScale():
-	return (1, 1)
+def exifValue(value):
+	"""Without needless zeros, empty if the camera has not set it"""
+	number, separator, unit = str(value or "").strip().partition(" ")
+	point = "," if "," in number else "."  # Depends on the language of enigma2.
+	plain = number.replace(",", ".")
+	if plain.lstrip("-").replace(".", "", 1).isdecimal():
+		plain = f"{float(plain):g}"
+		return "" if plain in ("0", "-0") else f"{plain.replace('.', point)}{separator}{unit}"
+	return f"{number}{separator}{unit}"
+
+
+class PictureMusic:
+	"""The music of a slide show: one title again and again or a playlist."""
+
+	def __init__(self, screen):
+		self.nav = screen.session.nav
+		self.queue = PlayQueue()
+		self.queue.repeat = "all"
+		self.running = False
+		self.eventTracker = ServiceEventTracker(screen=screen, eventmap={iPlayableService.evEOF: self.ended})
+		screen.onClose.append(self.stop)
+
+	def start(self):
+		from .MC_AudioPlayer import loadPlaylist, toEntry
+		path = config.plugins.mc_pp.music.value
+		if config.plugins.mc_pp.musicenable.value and isfile(path) and not self.running:
+			self.queue.set(loadPlaylist(path) if splitext(path)[1].lower() in PLAYLIST else [toEntry(path)])
+			self.play()
+
+	def play(self):
+		if self.queue.current:
+			self.running = True
+			self.nav.stopService()
+			self.nav.playService(serviceReference(self.queue.current.path))
+
+	def ended(self):
+		if self.running and self.queue.finished():
+			self.play()
+
+	def stop(self):
+		if self.running:
+			self.running = False
+			self.nav.stopService()
 
 
 class MC_PictureViewer(Screen, HelpableScreen):
 	def __init__(self, session):
 		Screen.__init__(self, session)
 		HelpableScreen.__init__(self)
-		self["key_green"] = Button("Slide Show")
-		self["key_yellow"] = Button("Thumb View")
-		self["currentfolder"] = Label("")
-		self["currentfavname"] = Label("")
-		self["actions"] = HelpableActionMap(self, "MC_PictureViewerActions",
-			{
-				"ok": (self.KeyOk, "Show Picture"),
-				"cancel": (self.Exit, "Exit Picture Viewer"),
-				"left": (self.leftUp, "List Top"),
-				"right": (self.rightDown, "List Bottom"),
-				"up": (self.up, "List up"),
-				"down": (self.down, "List down"),
-				"info": (self.StartExif, "Show File Info"),
-				"green": (self.startslideshow, "Start Slideshow"),
-				"yellow": (self.StartThumb, "Thumb View"),
-				"blue": (self.Settings, "Settings"),
-			}, -2)
+		self.setTitle(_("Picture Viewer"))
+		self["header"] = StaticText(_("Picture Viewer"))
+		self["filelist"] = MediaList(config.plugins.mc_pp.lastDir.value, PICTURE, config.plugins.mc_pp_sortmode.value)
+		self["currentfolder"] = Label()
+		self["thumbnail"] = PictureBox()
+		for key, text in (("red", _("Delete")), ("green", _("Slide show")), ("yellow", _("Thumbnails")), ("blue", _("Settings")), ("info", _("Exif"))):
+			self[f"key_{key}"] = StaticText(text)
+		self.timer = eTimer()
+		self.timer.callback.append(self.showThumbnail)
+		filelist = self["filelist"]
+		self["actions"] = HelpableActionMap(self, ["MC_MediaActions"], {
+			"ok": (self.keyOk, _("Show the picture or open the folder")),
+			"cancel": (self.close, _("Close the picture viewer")),
+			"up": (filelist.moveUp, _("Move up")),
+			"down": (filelist.moveDown, _("Move down")),
+			"left": (filelist.pageUp, _("One page up")),
+			"right": (filelist.pageDown, _("One page down")),
+			"info": (self.keyInfo, _("Show the Exif data")),
+			"red": (self.keyDelete, _("Delete the picture")),
+			"green": (self.keySlideShow, _("Start the slide show")),
+			"playpause": (self.keySlideShow, _("Start the slide show")),
+			"yellow": (self.keyThumbnails, _("Show the thumbnails")),
+			"blue": (self.keySettings, _("Open the settings")),
+			"menu": (self.keySettings, _("Open the settings"))
+		}, prio=-1)
+		filelist.onSelectionChanged.append(lambda: self.timer.start(300, True))
+		self.onLayoutFinish.append(self.showFolder)
+		self.onClose.append(self.finished)
 
-		self.aspect = getAspect()
-		currDir = config.plugins.mc_pp.lastDir.value
-		if not pathExists(currDir):
-			currDir = "/"
-		self["currentfolder"].setText(str(currDir))
-		inhibitDirs = ["/bin", "/boot", "/dev", "/dev.static", "/etc", "/lib", "/proc", "/ram", "/root", "/sbin", "/sys", "/tmp", "/usr", "/var"]
-		self.filelist = FileList(currDir, showDirectories=True, showFiles=True, showMountpoints=True, isTop=False, matchingPattern=r"(?i)^.*\.(jpeg|jpg|jpe|png|bmp)", inhibitDirs=inhibitDirs)
-		self["filelist"] = self.filelist
-		self["filelist"].show()
-		self["thumbnail"] = Pixmap()
-		self.ThumbTimer = eTimer()
-		self.ThumbTimer.callback.append(self.showThumb)
-		self.ThumbTimer.start(500, True)
+	def finished(self):
+		self.timer.stop()
+		config.plugins.mc_pp.lastDir.value = self["filelist"].directory or "/"
+		config.plugins.mc_pp.lastDir.save()
 
-		self.picload = ePicLoad()
-		#self.picload.PictureData.get().append(self.showPic)
+	def showFolder(self):
+		self["currentfolder"].setText(self["filelist"].directory or _("List of storage devices"))
+		self.timer.start(300, True)
 
-	def startslideshow(self):
-		self.session.openWithCallback(self.returnVal, MC_PicView, self.filelist.getFileList(), self.filelist.getSelectionIndex(), self.filelist.getCurrentDirectory(), True)
+	def selectedPicture(self):
+		return None if self["filelist"].isDirectory() else self["filelist"].getPath()
 
-	def up(self):
-		self["filelist"].up()
-		self.ThumbTimer.start(500, True)
+	def showThumbnail(self):
+		self["thumbnail"].showFile(self.selectedPicture())
 
-	def down(self):
-		self["filelist"].down()
-		self.ThumbTimer.start(500, True)
-
-	def leftUp(self):
-		self["filelist"].pageUp()
-		self.ThumbTimer.start(500, True)
-
-	def rightDown(self):
-		self["filelist"].pageDown()
-		self.ThumbTimer.start(500, True)
-
-	def showPic(self, picInfo=""):
-		ptr = self.picload.getData()
-		if ptr is not None:
-			self["thumbnail"].instance.setPixmap(ptr.__deref__())
-			self["thumbnail"].show()
-
-	def showThumb(self):
-		return
-		if not self.filelist.canDescent():
-			if self.picload.getThumbnail(self.filelist.getPath()) == 1:
-				ptr = self.picload.getData()
-			else:
-				ptr = None
-
-			#ptr = loadPic(self.filelist.getPath(), 180, 160, self.aspect, int(config.plugins.mc_pp.resize.value), 0, 0, cachefile)
-			if ptr is not None:
-				self["thumbnail"].instance.setPixmap(ptr.__deref__())
-				self["thumbnail"].show()
+	def keyOk(self):
+		if self["filelist"].isDirectory():
+			self["filelist"].descend()
+			self.showFolder()
 		else:
-			self["thumbnail"].hide()
+			self.showPictures(False)
 
-	def KeyOk(self):
-		if self.filelist.canDescent():
-			self.filelist.descent()
+	def showPictures(self, slideShow):
+		files = self["filelist"].files()
+		if files:
+			path = self.selectedPicture()
+			self.session.openWithCallback(self.returned, MC_PicView, files, files.index(path) if path in files else 0, slideShow)
+
+	def keySlideShow(self):
+		self.showPictures(True)
+
+	def keyThumbnails(self):
+		files = self["filelist"].files()
+		if files:
+			path = self.selectedPicture()
+			self.session.openWithCallback(self.returned, MC_PicThumbViewer, files, files.index(path) if path in files else 0)
+
+	def returned(self, path=None):
+		if path:
+			self["filelist"].selectPath(path)
+
+	def keyInfo(self):
+		if self.selectedPicture():
+			self.session.open(MC_PicExif, self.selectedPicture())
+
+	def keyDelete(self):
+		path = self.selectedPicture()
+		if path:
+			self.session.openWithCallback(lambda answer: answer and self.delete(path), MessageBox, f"{_('Do you really want to delete this file?')}\n{path}", MessageBox.TYPE_YESNO, default=False)
+
+	def delete(self, path):
+		error = deleteFile(path)
+		if error:
+			self.session.open(MessageBox, f"{_('The file was not deleted.')}\n{error}", MessageBox.TYPE_ERROR)
 		else:
-			self.session.openWithCallback(self.returnVal, MC_PicView, self.filelist.getFileList(), self.filelist.getSelectionIndex(), self.filelist.getCurrentDirectory(), False)
+			self["filelist"].refresh()
+			self.showFolder()
 
-	def StartThumb(self):
-		self.session.openWithCallback(self.returnVal, MC_PicThumbViewer, self.filelist.getFileList(), self.filelist.getSelectionIndex(), self.filelist.getCurrentDirectory())
+	def keySettings(self):
+		from .MC_Settings import MC_PicSetup
+		self.session.openWithCallback(self.settingsClosed, MC_PicSetup)
 
-	def JumpToFolder(self, jumpto=None):
-		if jumpto is None:
-			return
-		else:
-			self["filelist"].changeDir(jumpto)
-			self["currentfolder"].setText(("%s") % (jumpto))
-
-	def returnVal(self, val=0):
-		if val > 0:
-			for x in self.filelist.getFileList():
-				if x[0][1] is True:
-					val += 1
-			self.filelist.moveToIndex(val)
-
-	def StartExif(self):
-		if not self.filelist.canDescent():
-			#self.session.open(Pic_Exif, self.filelist.getPath(), self.filelist.getFilename())
-			#self.session.open(Pic_Exif, self.picload.getInfo(self.filelist.getSelectionIndex()))
-			self.session.open(MessageBox, "Oh no, bugged in this version :(", MessageBox.TYPE_ERROR)
-
-	def Settings(self):
-		self.session.open(MC_PicSetup)
-
-	def Exit(self):
-		directory = self.filelist.getCurrentDirectory()
-		config.plugins.mc_pp.lastDir.value = directory if directory else "/"
-		config.plugins.mc_pp.save()
-		self.close()
-
-
-#-------------------------------------------------------#
-T_INDEX = 0
-T_FRAME_POS = 1
-T_PAGE = 2
-T_NAME = 3
-T_FULL = 4
+	def settingsClosed(self, *_args):
+		self["filelist"].setSortMode(config.plugins.mc_pp_sortmode.value)
 
 
 class MC_PicThumbViewer(Screen, HelpableScreen):
-	def __init__(self, session, piclist, lastindex, path):
-		self["key_red"] = Button("")
-		self["key_green"] = Button("Slide Show")
-		self["key_yellow"] = Button("File View")
-		self["key_blue"] = Button(_("Settings"))
-		self.textcolor = config.plugins.mc_pp.textcolor.value
-		self.color = config.plugins.mc_pp.bgcolor.value
-		textsize = 20
-		self.spaceX = 20
-		self.spaceY = 28
-		self.picX = config.plugins.mc_pp.ThumbWidth.value
-		self.picY = config.plugins.mc_pp.ThumbHeight.value
-		size_w = getDesktop(0).size().width()
-		size_h = getDesktop(0).size().height()
-		self.old_index = 0
+	def __init__(self, session, files, index):
+		self.files = files
+		self.index = index
+		pictures = config.plugins.mc_pp
+		self.width, self.height = scale(pictures.ThumbWidth.value), scale(pictures.ThumbHeight.value)
+		left, top, right, bottom = scale(40), scale(130), scale(1880), scale(980)
+		textHeight, space, border = scale(34), scale(20), scale(6)
+		self.border = border
+		self.columns = max(1, (right - left + space) // (self.width + space))
+		self.rows = max(1, (bottom - top + space) // (self.height + textHeight + space))
+		self.count = self.columns * self.rows
+		left += (right - left + space - self.columns * (self.width + space)) // 2
+		color, textColor = pictures.bgcolor.value, pictures.textcolor.value
+		screen = [
+			f'<screen name="MC_PicThumbViewer" position="0,0" size="{getDesktop(0).size().width()},{getDesktop(0).size().height()}" flags="wfNoBorder" backgroundColor="{color}">',
+			f'<widget name="currentfolder" position="{left},{scale(30)}" size="{scale(1700)},{scale(50)}" font="Regular;{scale(32)}" valign="center" foregroundColor="{textColor}" backgroundColor="{color}" />',
+			f'<widget name="frame" position="0,0" size="{self.width + 2 * border},{self.height + 2 * border}" backgroundColor="{textColor}" zPosition="1" />'
+		]
+		self.places = []
+		for number in range(self.count):
+			row, column = divmod(number, self.columns)
+			x, y = left + column * (self.width + space), top + row * (self.height + textHeight + space)
+			self.places.append((x, y))
+			screen.append(f'<widget name="thumb{number}" position="{x},{y}" size="{self.width},{self.height}" zPosition="2" />')
+			screen.append(f'<widget name="name{number}" position="{x},{y + self.height + border}" size="{self.width},{textHeight - border}" font="Regular;{scale(20)}" halign="center" noWrap="1" foregroundColor="{textColor}" backgroundColor="{color}" />')
+		screen.append("</screen>")
+		self.skin = "\n".join(screen)
+		Screen.__init__(self, session)
+		HelpableScreen.__init__(self)
+		self.skinName = "MC_PicThumbViewerOwn"  # Not in any skin: the one above depends on the settings.
+		self.setTitle(_("Picture Viewer"))
+		self["currentfolder"] = Label()
+		self["frame"] = Label()
+		for number in range(self.count):
+			self[f"thumb{number}"] = Pixmap()
+			self[f"name{number}"] = Label()
+		self["actions"] = HelpableActionMap(self, ["MC_MediaActions"], {
+			"ok": (self.keyOk, _("Show the picture")),
+			"cancel": (self.keyCancel, _("Back to the list")),
+			"yellow": (self.keyCancel, _("Back to the list")),
+			"left": (lambda: self.move(-1), _("Previous picture")),
+			"right": (lambda: self.move(1), _("Next picture")),
+			"up": (lambda: self.move(-self.columns), _("Move up")),
+			"down": (lambda: self.move(self.columns), _("Move down")),
+			"channelup": (lambda: self.move(-self.count), _("One page up")),
+			"channeldown": (lambda: self.move(self.count), _("One page down")),
+			"green": (self.keySlideShow, _("Start the slide show")),
+			"playpause": (self.keySlideShow, _("Start the slide show")),
+			"info": (lambda: self.session.open(MC_PicExif, self.files[self.index]), _("Show the Exif data"))
+		}, prio=-1)
+		self.page = None
+		self.loader = TileLoader(self, self.width, self.height, self.showTile, pictures.cache.value, pictures.resize.value != "0", color, pictures.rotate.value != "0", True)
+		self.onLayoutFinish.append(self.update)
 
-		if size_w == 1280:
-			self.spaceTop = 130
-			self.spaceLeft = 50
-			self.ButtonPosY = 95
+	def showTile(self, number, pixmap):
+		if pixmap:
+			self[f"thumb{number}"].instance.setPixmap(pixmap)
+			self[f"thumb{number}"].show()
+
+	def move(self, step):
+		if abs(step) == 1:
+			self.index = (self.index + step) % len(self.files)
 		else:
-			self.spaceTop = 120
-			self.spaceLeft = 25
-			self.ButtonPosY = 72
+			self.index = min(max(self.index + step, 0), len(self.files) - 1)
+		self.update()
 
-		thumbsX = int(size_w / (self.spaceX + self.picX))  # thumbnails in X
-		self.thumbsY = size_h / (self.spaceY + self.picY)  # thumbnails in Y
-		self.thumbsX = int(thumbsX)  # thumbnails in X
-		self.thumbsC = int(thumbsX * self.thumbsY)  # all thumbnails
-		self.positionlist = []
-		skincontent = ""
+	def update(self):
+		page, place = divmod(self.index, self.count)
+		if page != self.page:
+			self.page = page
+			files = self.files[page * self.count:(page + 1) * self.count]
+			for number in range(self.count):
+				self[f"thumb{number}"].hide()
+				self[f"name{number}"].setText(basename(files[number]) if number < len(files) else "")
+			self.loader.load(enumerate(files))
+		x, y = self.places[place]
+		self["frame"].move(x - self.border, y - self.border)
+		self["currentfolder"].setText(f"{self.index + 1} / {len(self.files)}   {self.files[self.index]}")
 
-		posX = -1
-		for x in range(self.thumbsC):
-			posY = int(x / self.thumbsX)
-			posX += 1
-			if posX >= self.thumbsX:
-				posX = 0
-			absX = self.spaceLeft + self.spaceX + (posX * (self.spaceX + self.picX))
-			absY = self.spaceTop + self.spaceY + (posY * (self.spaceY + self.picY))
-			self.positionlist.append((absX, absY))
-			skincontent += "<widget name=\"label" + str(x) + "\" position=\"" + str(absX + 5) + "," + str(absY + self.picY - textsize) + "\" size=\"" + str(self.picX - 10) + "," + str(textsize) + "\" font=\"Regular;14\" zPosition=\"2\" transparent=\"1\" noWrap=\"1\" foregroundColor=\"" + self.textcolor + "\" />"
-			skincontent += "<widget name=\"thumb" + str(x) + "\" position=\"" + str(absX + 5) + "," + str(absY + 5) + "\" size=\"" + str(self.picX - 10) + "," + str(self.picY - (textsize * 2)) + "\" zPosition=\"2\" transparent=\"1\" alphatest=\"on\" />"
-		# Screen, buttons, backgroundlabel and MovingPixmap
-		self.skin = "<screen position=\"0,0\" size=\"" + str(size_w) + "," + str(size_h) + "\" flags=\"wfNoBorder\" > \
-			<ePixmap name=\"mb_bg\" position=\"0,0\" zPosition=\"1\" size=\"" + str(size_w) + "," + str(size_h) + "\" pixmap=\"" + mcpath + "skins/defaultHD/images/background.png\" scale=\"1\" /> \
-			<ePixmap pixmap=\"" + mcpath + "icons/key_red.png\" position=\"60," + str(self.ButtonPosY) + "\" zPosition=\"2\" size=\"35,35\" transparent=\"1\" alphatest=\"on\" scale=\"1\" /> \
-			<ePixmap pixmap=\"" + mcpath + "icons/key_green.png\" position=\"260," + str(self.ButtonPosY) + "\" zPosition=\"2\" size=\"35,35\" transparent=\"1\" alphatest=\"on\" scale=\"1\" /> \
-			<ePixmap pixmap=\"" + mcpath + "icons/key_yellow.png\" position=\"460," + str(self.ButtonPosY) + "\" zPosition=\"2\" size=\"35,35\" transparent=\"1\" alphatest=\"on\" scale=\"1\" /> \
-			<ePixmap pixmap=\"" + mcpath + "icons/key_blue.png\" position=\"660," + str(self.ButtonPosY) + "\" zPosition=\"2\" size=\"35,35\" transparent=\"1\" alphatest=\"on\" scale=\"1\" /> \
-			<widget name=\"key_red\" position=\"100," + str(self.ButtonPosY) + "\" zPosition=\"3\" size=\"180,40\" font=\"Regular;20\" valign=\"center\" halign=\"center\" backgroundColor=\"#000000\" transparent=\"1\" /> \
-			<widget name=\"key_green\" position=\"270," + str(self.ButtonPosY) + "\" zPosition=\"3\" size=\"180,35\" font=\"Regular;20\" valign=\"center\" halign=\"center\" backgroundColor=\"#000000\" transparent=\"1\" /> \
-			<widget name=\"key_yellow\" position=\"460," + str(self.ButtonPosY) + "\" zPosition=\"3\" size=\"180,35\" font=\"Regular;20\" valign=\"center\" halign=\"center\" backgroundColor=\"#000000\" transparent=\"1\" /> \
-			<widget name=\"key_blue\" position=\"680," + str(self.ButtonPosY) + "\" zPosition=\"3\" size=\"180,35\" font=\"Regular;20\" valign=\"center\" halign=\"center\" backgroundColor=\"#000000\" transparent=\"1\" /> \
-			<eLabel position=\"0,0\" zPosition=\"0\" size=\"" + str(size_w) + "," + str(size_h) + "\" backgroundColor=\"" + self.color + "\" /> \
-			<widget name=\"frame\" position=\"30,25\" size=\"" + str(self.picX + 1) + "," + str(self.picY + 10) + "\" pixmap=\"" + mcpath + "icons/pic_frame.png\" zPosition=\"3\" alphatest=\"on\" scale=\"1\" />" + skincontent + "</screen>"
+	def keyOk(self, slideShow=False):
+		self.session.openWithCallback(self.returned, MC_PicView, self.files, self.index, slideShow)
+
+	def keySlideShow(self):
+		self.keyOk(True)
+
+	def returned(self, path=None):
+		if path in self.files:
+			self.index = self.files.index(path)
+			self.update()
+
+	def keyCancel(self):
+		self.close(self.files[self.index])
+
+
+class MC_PicView(Screen, HelpableScreen):
+	"""One picture in full size. The next one is loaded in advance."""
+
+	def __init__(self, session, files, index, slideShow=False):
+		self.files = files
+		self.index = index
+		pictures = config.plugins.mc_pp
+		desktop = getDesktop(0).size()
+		frame = scale(pictures.framesize.value)
+		self.width, self.height = desktop.width() - 2 * frame, desktop.height() - 2 * frame
+		color, textColor = pictures.bgcolor.value, pictures.textcolor.value
+		line = f'position="{frame + scale(60)},{frame + scale(8)}" size="{self.width - scale(70)},{scale(40)}" font="Regular;{scale(28)}"'
+		self.skin = f"""<screen name="MC_PicView" position="0,0" size="{desktop.width()},{desktop.height()}" flags="wfNoBorder" backgroundColor="{color}">
+			<widget name="picture" position="{frame},{frame}" size="{self.width},{self.height}" zPosition="1" />
+			<widget name="state" position="{frame + scale(10)},{frame + scale(8)}" size="{scale(45)},{scale(40)}" font="Regular;{scale(28)}" valign="center" foregroundColor="{textColor}" backgroundColor="{color}" zPosition="2" transparent="1" />
+			<widget name="file" {line} valign="center" noWrap="1" foregroundColor="{textColor}" backgroundColor="{color}" zPosition="2" transparent="1" />
+		</screen>"""
 		Screen.__init__(self, session)
+		HelpableScreen.__init__(self)
+		self.skinName = "MC_PicViewOwn"
+		self.setTitle(_("Picture Viewer"))
+		self["picture"] = Pixmap()
+		self["state"] = Label("")
+		self["file"] = Label("")
+		self["actions"] = HelpableActionMap(self, ["MC_MediaActions"], {
+			"cancel": (self.keyCancel, _("Close")),
+			"stop": (self.keyCancel, _("Close")),
+			"ok": (self.keySlideShow, _("Start or stop the slide show")),
+			"playpause": (self.keySlideShow, _("Start or stop the slide show")),
+			"green": (self.keySlideShow, _("Start or stop the slide show")),
+			"left": (self.previous, _("Previous picture")),
+			"right": (self.next, _("Next picture")),
+			"previous": (self.previous, _("Previous picture")),
+			"next": (self.next, _("Next picture")),
+			"yellow": (self.keyRotate, _("Turn the picture to the right")),
+			"info": (self.keyInfo, _("Show the Exif data"))
+		}, prio=-1)
+		self.turns = {}  # Only for this view, the files are not changed.
+		self.slideShow = slideShow
+		self.music = PictureMusic(self)
+		self.ready = None  # (index, turns, picture)
+		self.job = None
+		self.shownIndex = None
+		self.failed = 0
+		self.loader = ePicLoad()
+		self.loader.PictureData.get().append(self.decoded)
+		self.loader.setPara((self.width, self.height, 1, 1, 0, int(pictures.resize.value), color, int(pictures.rotate.value != "0")))
+		self.timer = eTimer()
+		self.timer.callback.append(self.slide)
+		self.onLayoutFinish.append(self.start)
+		self.onClose.append(self.finished)
 
-		self["actions"] = HelpableActionMap(self, "MC_PictureViewerActions",
-		{
-			"ok": (self.KeyOk, "Show Picture"),
-			"cancel": (self.Exit, "Exit Picture Viewer"),
-			"left": (self.key_left, "List Top"),
-			"right": (self.key_right, "List Bottom"),
-			"up": (self.key_up, "List up"),
-			"down": (self.key_down, "List down"),
-			"info": (self.StartExif, "Show File Info"),
-			"green": (self.startslideshow, "Start Slideshow"),
-			"yellow": (self.close, "File View"),
-			"blue": (self.Settings, "Settings"),
-		}, -2)
-		self["frame"] = MovingPixmap()
-		for x in range(self.thumbsC):
-			self["label" + str(x)] = Label()
-			self["thumb" + str(x)] = Pixmap()
-		self.Thumbnaillist = []
-		self.filelist = []
-		self.currPage = -1
-		self.dirlistcount = 0
-		self.path = path
-		index = 0
-		framePos = 0
-		Page = 0
-		for x in piclist:
-			if x[0][1] is False:
-				self.filelist.append((index, framePos, Page, x[0][4], x[0][0]))
-				index += 1
-				framePos += 1
-				if framePos > (self.thumbsC - 1):
-					framePos = 0
-					Page += 1
-			else:
-				self.dirlistcount += 1
+	def start(self):
+		if self.slideShow:
+			self.music.start()
+		self.showState()
+		self.request(self.index)
 
-		self.maxentry = len(self.filelist) - 1
-		self.index = lastindex - self.dirlistcount
-		if self.index < 0:
-			self.index = 0
+	def finished(self):
+		self.timer.stop()
+		self.loader.PictureData.get().remove(self.decoded)
+		self.loader = None
 
-		self.picload = ePicLoad()
-		self.picload.PictureData.get().append(self.showPic)
-		self.onLayoutFinish.append(self.setPicloadConf)
-		self.ThumbTimer = eTimer()
-		self.ThumbTimer.callback.append(self.showPic)
+	# Loading
 
-	def setPicloadConf(self):
-		sc = getScale()
-		self.picload.setPara([self["thumb0"].instance.size().width(), self["thumb0"].instance.size().height(), sc[0], sc[1], config.plugins.mc_pp.cache.value, int(config.plugins.mc_pp.resize.value), self.color])
-		self.paintFrame()
+	def request(self, index):
+		"""Shows the picture as soon as it is loaded."""
+		self.index = index % len(self.files)
+		turns = self.turns.get(self.index, 0)
+		if self.ready and self.ready[:2] == (self.index, turns):
+			self.display()
+		elif not self.job:
+			self.load(self.index)
 
-	def paintFrame(self):
-		#print "index=" + str(self.index)
-		if self.maxentry < self.index or self.index < 0:
-			return
-
-		pos = self.positionlist[self.filelist[self.index][T_FRAME_POS]]
-		self["frame"].moveTo(pos[0], pos[1], 1)
-		self["frame"].startMoving()
-		if self.currPage != self.filelist[self.index][T_PAGE]:
-			self.currPage = self.filelist[self.index][T_PAGE]
-			self.newPage()
-
-	def newPage(self):
-		self.Thumbnaillist = []
-		#clear Labels and Thumbnail
-		for x in range(self.thumbsC):
-			self["label" + str(x)].setText("")
-			self["thumb" + str(x)].hide()
-		#paint Labels and fill Thumbnail-List
-		for x in self.filelist:
-			if x[T_PAGE] == self.currPage:
-				self["label" + str(x[T_FRAME_POS])].setText("(" + str(x[T_INDEX] + 1) + ") " + x[T_NAME])
-				self.Thumbnaillist.append([0, x[T_FRAME_POS], x[T_FULL]])
-		#paint Thumbnail start
-		self.showPic()
-
-	def showPic(self, picInfo=""):
-		for x in range(len(self.Thumbnaillist)):
-			if self.Thumbnaillist[x][0] == 0:
-				if self.picload.getThumbnail(self.Thumbnaillist[x][2]) == 1:  # zu tun probier noch mal
-					self.ThumbTimer.start(500, True)
-				else:
-					self.Thumbnaillist[x][0] = 1
-				break
-			elif self.Thumbnaillist[x][0] == 1:
-				self.Thumbnaillist[x][0] = 2
-				ptr = self.picload.getData()
-				if ptr is not None:
-					self["thumb" + str(self.Thumbnaillist[x][1])].instance.setPixmap(ptr.__deref__())
-					self["thumb" + str(self.Thumbnaillist[x][1])].show()
-
-	def key_left(self):
-		self.index -= 1
-		if self.index < 0:
-			self.index = self.maxentry
-		self.paintFrame()
-
-	def key_right(self):
-		self.index += 1
-		if self.index > self.maxentry:
-			self.index = 0
-		self.paintFrame()
-
-	def key_up(self):
-		self.index -= self.thumbsX
-		if self.index < 0:
-			self.index = self.maxentry
-		self.paintFrame()
-
-	def key_down(self):
-		self.index += self.thumbsX
-		if self.index > self.maxentry:
-			self.index = 0
-		self.paintFrame()
-
-	def StartExif(self):
-		if self.maxentry < 0:
-			return
-		self.session.open(Pic_Exif, self.picload.getInfo(self.filelist[self.index][T_FULL]))
-
-	def KeyOk(self):
-		if self.maxentry < 0:
-			return
-		self.old_index = self.index
-		self.session.openWithCallback(self.callbackView, MC_PicView, self.filelist, self.index, self.path, False)
-
-	def startslideshow(self):
-		if self.maxentry < 0:
-			return
-		self.session.openWithCallback(self.callbackView, MC_PicView, self.filelist, self.index, self.path, True)
-
-	def Settings(self):
-		self.session.open(MC_PicSetup)
-
-	def callbackView(self, val=0):
-		self.index = val
-		if self.old_index != self.index:
-			self.paintFrame()
-
-	def Exit(self):
-		del self.picload
-		self.close(self.index + self.dirlistcount)
-#-------------------------------------------------------#
-
-
-class MC_PicView(Screen, InfoBarBase, InfoBarSeek, InfoBarNotifications, HelpableScreen):
-	def __init__(self, session, filelist, index, path, startslide):
-		self.textcolor = config.plugins.mc_pp.textcolor.value
-		self.bgcolor = config.plugins.mc_pp.bgcolor.value
-		space = config.plugins.mc_pp.framesize.value
-		size_w = getDesktop(0).size().width()
-		size_h = getDesktop(0).size().height()
-
-		self.skin = "<screen position=\"0,0\" size=\"" + str(size_w) + "," + str(size_h) + "\" flags=\"wfNoBorder\" > \
-			<eLabel position=\"0,0\" zPosition=\"0\" size=\"" + str(size_w) + "," + str(size_h) + "\" backgroundColor=\"" + self.bgcolor + "\" /><widget name=\"pic\" position=\"" + str(space) + "," + str(space) + "\" size=\"" + str(size_w - (space * 2)) + "," + str(size_h - (space * 2)) + "\" zPosition=\"1\" alphatest=\"on\" /> \
-			<widget name=\"point\" position=\"" + str(space + 30) + "," + str(space + 5) + "\" size=\"24,15\" zPosition=\"3\"  pixmap=\"" + mcpath + "icons/BlinkingPoint-fs8.png\" alphatest=\"on\" scale=\"1\" /> \
-			<widget name=\"play_icon\" position=\"" + str(space + 25) + "," + str(space + 2) + "\" size=\"24,24\" zPosition=\"2\" pixmap=\"" + mcpath + "icons/ico_mp_play.png\"  alphatest=\"on\" scale=\"1\" /> \
-            <ePixmap name=\"info\" position=\"e-80,e-60\" zPosition=\"6\" size=\"60,36\" pixmap=\"" + mcpath + "icons/key_info.png\" scale=\"1\" /> \
-            <ePixmap name=\"bg_file\" position=\"50,15\" zPosition=\"1\" size=\"600,50\"  pixmap=\"" + mcpath + "skins/defaultHD/images/BG_file.png\" alphatest=\"on\" scale=\"1\" /> \
-			<widget name=\"file\" position=\"" + str(space + 65) + "," + str(space) + "\" size=\"" + str(size_w - (space * 2) - 50) + ",25\" font=\"Regular;20\" halign=\"left\" foregroundColor=\"" + self.textcolor + "\" zPosition=\"2\" noWrap=\"1\" transparent=\"1\" /></screen>"
-
-		Screen.__init__(self, session)
-		InfoBarBase.__init__(self)
-		InfoBarSeek.__init__(self, actionmap="MediaPlayerSeekActions")
-		self["actions"] = ActionMap(["OkCancelActions", "ColorActions", "DirectionActions", "InfoActions"],
-		{
-			"cancel": self.Exit,
-			"green": self.PlayPause,
-			"yellow": self.PlayPause,
-			"blue": self.nextPic,
-			"red": self.prevPic,
-			"left": self.prevPic,
-			"right": self.nextPic,
-			"info": self.StartExif,
-		}, -1)
-		self["point"] = Pixmap()
-		self["pic"] = Pixmap()
-		self["play_icon"] = Pixmap()
-		self["file"] = Label(_("please wait, loading picture..."))
-
-		self.old_index = 0
-		self.filelist = []
-		self.lastindex = index
-		self.currPic = []
-		self.shownow = True
-		self.dirlistcount = 0
-
-		for x in filelist:
-			if len(filelist[0]) == 3:  # orig. filelist
-				if x[0][1] is False:
-					self.filelist.append(x[0][0])
-				else:
-					self.dirlistcount += 1
-			else:  # thumbnaillist
-				self.filelist.append(x[T_FULL])
-
-		self.maxentry = len(self.filelist) - 1
-		self.index = index - self.dirlistcount
-		if self.index < 0:
-			self.index = 0
-
-		self.picload = ePicLoad()
-		self.picload.PictureData.get().append(self.finish_decode)
-
-		self.slideTimer = eTimer()
-		self.slideTimer.callback.append(self.slidePic)
-
-		if self.maxentry >= 0:
-			self.onLayoutFinish.append(self.setPicloadConf)
-		self.__event_tracker = ServiceEventTracker(screen=self, eventmap={
-				iPlayableService.evEOF: self.doEOF,
-			})
-		if startslide is True:
-			self.PlayPause()
-			if config.plugins.mc_pp.musicenable.value is True and config.plugins.mc_pp.music.value != "none":
-				if pathExists(config.plugins.mc_pp.music.value):
-					self.session.nav.playService(eServiceReference(4097, 0, config.plugins.mc_pp.music.value))
-
-	def setPicloadConf(self):
-		sc = getScale()
-		self.picload.setPara([self["pic"].instance.size().width(), self["pic"].instance.size().height(), sc[0], sc[1], 0, int(config.plugins.mc_pp.resize.value), self.bgcolor])
-		self["play_icon"].hide()
-		if config.plugins.mc_pp.infoline.value is False:
-			self["file"].hide()
-		self.start_decode()
-
-	def checkSkipShowHideLock(self):
-		self.updatedSeekState()
-
-	def updatedSeekState(self):
-		return  # TODO
-		if self.seekstate == self.SEEK_STATE_PAUSE:
-			self.playlist.pauseFile()
-		elif self.seekstate == self.SEEK_STATE_PLAY:
-			self.playlist.playFile()
-		elif self.isStateForward(self.seekstate):
-			self.playlist.forwardFile()
-		elif self.isStateBackward(self.seekstate):
-			self.playlist.rewindFile()
-
-	def doEOF(self):
-		self.session.nav.stopService()
-		if config.plugins.mc_pp.musicenable.value is True and config.plugins.mc_pp.music.value != "none":
-			if pathExists(config.plugins.mc_pp.music.value):
-				self.session.nav.playService(eServiceReference(4097, 0, config.plugins.mc_pp.music.value))
-
-	def ShowPicture(self):
-		if self.shownow and len(self.currPic):
-			self.shownow = False
-			self["file"].setText(self.currPic[0])
-			self.lastindex = self.currPic[1]
-			self["pic"].instance.setPixmap(self.currPic[2].__deref__())
-			self.currPic = []
-			self.next()
-			self.start_decode()
-
-	def finish_decode(self, picInfo=""):
-		self["point"].hide()
-		ptr = self.picload.getData()
-		if ptr is not None:
-			text = ""
+	def load(self, index):
+		turns = self.turns.get(index, 0)
+		path = self.files[index]
+		if turns:
 			try:
-				text = picInfo.split('\n', 1)
-				text = "(" + str(self.index + 1) + "/" + str(self.maxentry + 1) + ") " + text[0].split('/')[-1]
-			except Exception:
-				pass
-			self.currPic = []
-			self.currPic.append(text)
-			self.currPic.append(self.index)
-			self.currPic.append(ptr)
-			self.ShowPicture()
+				copy = join(TMPDIR, "turned.jpg")
+				if rotatedCopy(path, copy, turns, config.plugins.mc_pp.rotate.value != "0"):
+					path = copy
+			except OSError as err:
+				print(f"[BMediaCenter] Error: '{path}' not turned: {err}")
+		self.job = (index, turns)
+		self.loader.setPara((self.width, self.height, 1, 1, 0, int(config.plugins.mc_pp.resize.value), config.plugins.mc_pp.bgcolor.value, int(turns or config.plugins.mc_pp.rotate.value != "0")))
+		if self.loader.startDecode(path) != 0:
+			self.done(None)
 
-	def start_decode(self):
-		self.picload.startDecode(self.filelist[self.index])
-		self["point"].show()
+	def decoded(self, _info=None):
+		if self.loader:
+			self.done(self.loader.getData())
+
+	def done(self, picture):
+		job, self.job = self.job, None
+		if not job:
+			return
+		self.ready = (*job, picture)
+		if job[0] == self.index and self.shownIndex != (self.index, self.turns.get(self.index, 0)):
+			if job[1] == self.turns.get(self.index, 0):
+				self.display()
+			else:
+				self.load(self.index)
+		elif self.shownIndex != (self.index, self.turns.get(self.index, 0)):
+			self.load(self.index)
+
+	def display(self):
+		picture = self.ready[2]
+		self.shownIndex = self.ready[:2]
+		self.ready = None
+		if picture is not None:
+			self["picture"].instance.setPixmap(picture)
+			self["picture"].show()
+			self.failed = 0
+		else:
+			self["picture"].hide()
+			self.failed += 1
+		name = f"{self.index + 1} / {len(self.files)}   {basename(self.files[self.index])}"
+		if picture is None:
+			name = f"{name}   {_('This picture cannot be shown.')}"
+		self["file"].setText(name if picture is None or config.plugins.mc_pp.infoline.value else "")
+		self.setTitle(basename(self.files[self.index]))
+		self.startTimer()
+		following = (self.index + 1) % len(self.files)
+		if following != self.index and not self.job:
+			self.load(following)
+
+	# Slide show
+
+	def startTimer(self):
+		if self.slideShow and self.failed < len(self.files):
+			self.timer.start(config.plugins.mc_pp.slidetime.value * 1000 if not self.failed else 1000, True)
+		else:
+			self.timer.stop()
+
+	def slide(self):
+		if self.index == len(self.files) - 1 and not config.plugins.mc_pp.loop.value:
+			self.keySlideShow()
+		else:
+			self.next()
+
+	def showState(self):
+		self["state"].setText("▶" if self.slideShow and config.plugins.mc_pp.infoline.value else "")
+
+	def keySlideShow(self):
+		self.slideShow = not self.slideShow
+		if self.slideShow:
+			self.music.start()
+		else:
+			self.music.stop()
+		self.showState()
+		self.startTimer()
 
 	def next(self):
-		self.index += 1
-		if self.index > self.maxentry:
-			self.index = 0
+		self.request(self.index + 1)
 
-	def prev(self):
-		self.index -= 1
-		if self.index < 0:
-			self.index = self.maxentry
+	def previous(self):
+		self.request(self.index - 1)
 
-	def slidePic(self):
-		print("slide to next Picture index=" + str(self.lastindex))
-		if config.plugins.mc_pp.loop.value is False and self.lastindex == self.maxentry:
-			self.PlayPause()
-		self.shownow = True
-		self.ShowPicture()
-
-	def PlayPause(self):
-		if self.slideTimer.isActive():
-			self.slideTimer.stop()
-			self["play_icon"].hide()
-		else:
-			self.slideTimer.start(config.plugins.mc_pp.slidetime.value * 1000)
-			self["play_icon"].show()
-			self.nextPic()
-
-	def prevPic(self):
-		self.currPic = []
-		self.index = self.lastindex
-		self.prev()
-		self.start_decode()
-		self.shownow = True
-
-	def nextPic(self):
-		self.shownow = True
-		self.ShowPicture()
-
-	def StartExif(self):
-		if self.maxentry < 0:
+	def keyRotate(self):
+		if splitext(self.files[self.index])[1].lower() not in JPEG_FILES:
+			self["file"].setText(_("Only JPEG pictures can be turned."))
 			return
-		self.session.open(Pic_Exif, self.picload.getInfo(self.filelist[self.lastindex]))
+		self.turns[self.index] = (self.turns.get(self.index, 0) + 1) % 4
+		self.request(self.index)
 
-	def Exit(self):
-		del self.picload
-		self.session.nav.stopService()
-		self.close(self.lastindex + self.dirlistcount)
-#-------------------------------------------------------#
+	def keyInfo(self):
+		self.timer.stop()
+		self.session.openWithCallback(lambda *_args: self.startTimer(), MC_PicExif, self.files[self.index])
+
+	def keyCancel(self):
+		self.close(self.files[self.index])
 
 
-class Pic_Exif(Screen):
-	def __init__(self, session, exiflist):
-		self.skin = """<screen position="80,120" size="560,360" title="Info" >
-				<widget source="menu" render="Listbox" position="0,0" size="560,360" scrollbarMode="showOnDemand" selectionDisabled="1" >
-				<convert type="TemplatedMultiContent">
-					{"template": [  MultiContentEntryText(pos = (5, 5), size = (250, 30), flags = RT_HALIGN_LEFT, text = 0), MultiContentEntryText(pos = (260, 5), size = (290, 30), flags = RT_HALIGN_LEFT, text = 1)], "fonts": [gFont("Regular", 20)], "itemHeight": 30 }
-				</convert>
-				</widget>
-			</screen>"""
+class MC_PicExif(Screen, HelpableScreen):
+	def __init__(self, session, path):
 		Screen.__init__(self, session)
+		HelpableScreen.__init__(self)
+		self.path = path
+		self.setTitle(basename(path))
+		self["header"] = StaticText(_("Exif"))
+		self["currentfolder"] = Label(path)
+		self["names"] = Label()
+		self["values"] = Label()
+		self["thumbnail"] = PictureBox()
+		self["key_red"] = StaticText(_("Close"))
+		self["actions"] = HelpableActionMap(self, ["MC_MediaActions"], {
+			"cancel": (self.close, _("Close")),
+			"ok": (self.close, _("Close")),
+			"info": (self.close, _("Close")),
+			"red": (self.close, _("Close"))
+		}, prio=-1)
+		self.onLayoutFinish.append(self.showData)
 
-		self["actions"] = ActionMap(["OkCancelActions"],
-		{
-			"cancel": self.close
-		}, -1)
-
-		exifdesc = [_("filename") + ':', "EXIF-Version:", "Make:", "Camera:", "Date/Time:", "Width / Height:", "Flash used:", "Orientation:", "User Comments:", "Metering Mode:", "Exposure Program:", "Light Source:", "CompressedBitsPerPixel:", "ISO Speed Rating:", "X-Resolution:", "Y-Resolution:", "Resolution Unit:", "Brightness:", "Exposure Time:", "Exposure Bias:", "Distance:", "CCD-Width:", "ApertureFNumber:"]
-		list = []
-
-		for x in range(len(exiflist)):
-			if x > 0:
-				list.append((exifdesc[x], exiflist[x]))
-			else:
-				name = exiflist[x].split('/')[-1]
-				list.append((exifdesc[x], name))
-		self["menu"] = List(list)
-#-------------------------------------------------------#
-
-
-class MC_PicSetup(Setup):
-	def __init__(self, session):
-		Setup.__init__(self, session, "MC_PicSetup", plugin="Extensions/BMediaCenter", PluginLanguageDomain="BMediaCenter")
-
-	def keySelect(self):
-		if self.getCurrentItem() == config.plugins.mc_pp.music:
-			self.session.open(Selectmusic)
-		else:
-			Setup.keySelect(self)
-
-
-class Selectmusic(Screen):
-	def __init__(self, session):
-		Screen.__init__(self, session)
-		self["actions"] = HelpableActionMap(self, "MC_AudioPlayerActions",
-			{
-				"ok": (self.KeyOk, "Play selected file"),
-				"left": (self.leftUp, "List Top"),
-				"right": (self.rightDown, "List Bottom"),
-				"up": (self.up, "List up"),
-				"down": (self.down, "List down"),
-			}, -2)
-		self["OkCancelActions"] = HelpableActionMap(self, "OkCancelActions",
-			{
-				"cancel": self.close
-			}, -2)
-		currDir = config.plugins.mc_ap.lastDir.value
-		if not pathExists(currDir):
-			currDir = "/"
-		inhibitDirs = ["/bin", "/boot", "/dev", "/dev.static", "/etc", "/lib", "/proc", "/ram", "/root", "/sbin", "/sys", "/tmp", "/usr", "/var"]
-		self.filelist = FileList(currDir, useServiceRef=True, showDirectories=True, showFiles=True, matchingPattern=r"(?i)^.*\.(m3u|mp2|mp3|wav|wave|pls|wma|m4a|ogg|ra|flac)", inhibitDirs=inhibitDirs)
-		self["filelist"] = self.filelist
-		self["currentfolder"] = Label()
-		self["currentfolder"].setText(str(currDir))
-
-	def up(self):
-		self["filelist"].up()
-
-	def down(self):
-		self["filelist"].down()
-
-	def leftUp(self):
-		self["filelist"].pageUp()
-
-	def rightDown(self):
-		self["filelist"].pageDown()
-
-	def KeyOk(self):
-		self.filename = self.filelist.getFilename()
-		self["currentfolder"].setText(str(self.filelist.getCurrentDirectory()))
-		if self.filelist.getFilename() is not None:
-			if self.filelist.canDescent():
-				self.filelist.descent()
-			else:
-				config.plugins.mc_pp.music.value = self.filename
-				config.plugins.mc_pp.save()
-				self.close()
-		else:
-			if self.filelist.canDescent():
-				self.filelist.descent()
-			else:
-				config.plugins.mc_pp.music.value = self.filename
-				config.plugins.mc_pp.save()
-				self.close()
+	def showData(self):
+		self["thumbnail"].showFile(self.path)
+		lines = exifLines(self.path)
+		self["names"].setText("\n".join(name for name, _value in lines) if lines else _("This picture has no Exif data."))
+		self["values"].setText("\n".join(value for _name, value in lines))

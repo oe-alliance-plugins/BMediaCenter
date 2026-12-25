@@ -1,442 +1,379 @@
+<?xml version="1.0" encoding="utf-8"?>
 <skin>
- <!-- BMediacenter-FHD Mod -->
-  <!-- BMediacenter v3.00 for BMedia-Center, by stein17 -->
-  <!-- Code by @jbleyel -->
-  <!-- Support https://www.opena.tv/-->
-  <!-- Thanks Bonkel for the magnificent Plugin -->
-  <!-- Orginal Author="Bonkel From HDMU-Board"  -->
-  <!-- Mod Author= "stein17" -->
-  <!-- license="You can change the skin as long as the license/author is not deleted -->
-<!--
-	<output id="0">
-		<resolution xres="1920" yres="1080" bpp="32" />
-	</output>
--->
-  <!-- DMC Main Menu -->
-  <screen name="ColorButtons">
-    <widget source="key_red" render="Pixmap" pixmap="/usr/lib/enigma2/python/Plugins/Extensions/BMediaCenter/icons/key_red.png" position="23,1018" size="35,35" alphatest="blend" objectTypes="key_red,StaticText" transparent="1" scale="1">
-      <convert type="ConditionalShowHide" />
-    </widget>
-    <widget source="key_red" render="Label" position="70,1000" size="240,70" zPosition="1" valign="center" font="Regular; 27" halign="left" backgroundColor="black" objectTypes="key_red,StaticText" transparent="1" />
-    <widget source="key_green" render="Pixmap" pixmap="/usr/lib/enigma2/python/Plugins/Extensions/BMediaCenter/icons/key_green.png" position="323,1018" size="35,35" alphatest="blend" objectTypes="key_green,StaticText" transparent="1" scale="1">
-      <convert type="ConditionalShowHide" />
-    </widget>
-    <widget source="key_green" render="Label" position="370,1000" size="240,70" zPosition="1" valign="center" font="Regular; 27" halign="left" backgroundColor="black" objectTypes="key_green,StaticText" transparent="1" />
-    <widget source="key_yellow" render="Pixmap" pixmap="/usr/lib/enigma2/python/Plugins/Extensions/BMediaCenter/icons/key_yellow.png" position="623,1018" size="35,35" alphatest="blend" objectTypes="key_yellow,StaticText" transparent="1" scale="1">
-      <convert type="ConditionalShowHide" />
-    </widget>
-    <widget source="key_yellow" render="Label" position="670,1000" size="240,70" zPosition="1" valign="center" font="Regular; 27" halign="left" backgroundColor="black" objectTypes="key_yellow,StaticText" transparent="1" />
-    <widget source="key_blue" render="Pixmap" pixmap="/usr/lib/enigma2/python/Plugins/Extensions/BMediaCenter/icons/key_blue.png" position="923,1018" size="35,35" alphatest="blend" objectTypes="key_blue,StaticText" transparent="1" scale="1">
-      <convert type="ConditionalShowHide" />
-    </widget>
-    <widget source="key_blue" render="Label" position="970,1000" size="240,70" zPosition="1" valign="center" font="Regular; 27" halign="left" backgroundColor="black" objectTypes="key_blue,StaticText" transparent="1" />
-    <ePixmap pixmap="/usr/lib/enigma2/python/Plugins/Extensions/BMediaCenter/icons/key_red.png" position="23,1018" size="35,35" alphatest="blend" scale="1" objectTypes="key_red,Label,Button"/>
-    <ePixmap pixmap="/usr/lib/enigma2/python/Plugins/Extensions/BMediaCenter/icons/key_green.png" position="323,1018" size="35,35" alphatest="blend" scale="1" objectTypes="key_green,Label,Button"/>
-    <ePixmap pixmap="/usr/lib/enigma2/python/Plugins/Extensions/BMediaCenter/icons/key_yellow.png" position="623,1018" size="35,35" alphatest="blend" scale="1" objectTypes="key_yellow,Label,Button"/>
-    <ePixmap pixmap="/usr/lib/enigma2/python/Plugins/Extensions/BMediaCenter/icons/key_blue.png" position="923,1018" size="35,35" alphatest="blend" scale="1" objectTypes="key_blue,Label,Button"/>
-    <widget name="key_red" position="70,1000" size="240,70" zPosition="1" valign="center" font="Regular; 27" halign="left" backgroundColor="black" transparent="1" objectTypes="key_red,Label,Button"/>
-    <widget name="key_green" position="370,1000" size="240,70" zPosition="1" valign="center" font="Regular; 27" halign="left" backgroundColor="black" transparent="1" objectTypes="key_green,Label,Button"/>
-    <widget name="key_yellow" position="670,1000" size="240,70" zPosition="1" valign="center" font="Regular; 27" halign="left" backgroundColor="black" transparent="1" objectTypes="key_yellow,Label,Button"/>
-    <widget name="key_blue" position="970,1000" size="240,70" zPosition="1" valign="center" font="Regular; 27" halign="left" backgroundColor="black" transparent="1" objectTypes="key_blue,Label,Button"/>
-  </screen>
-
-  <screen name="DMC_MainMenu" position="0,0" size="1920,1080" resolution="1920,1080" title="Home" flags="wfNoBorder" backgroundColor="black">
-    <eLabel text="BMedia Center Menu" position="120,25" size="720,50" font="Regular; 36" halign="left" valign="center" foregroundColor="#0050bbff" backgroundColor="black" transparent="1" zPosition="1" />
-    <ePixmap pixmap="/usr/lib/enigma2/python/Plugins/Extensions/BMediaCenter/skins/defaultHD/images/Browser.png" position="0,0" zPosition="-20" size="1920,1080" scale="1" />
-    <widget source="global.CurrentTime" render="Label" position="1280,30" size="600,40" font="Regular; 32" halign="right" foregroundColor="#00ccffff" backgroundColor="black" transparent="1">
-    <convert type="ClockToText">Format:%a, %d.%m.%Y   %H:%M</convert>
-    </widget>
-    <widget source="menu" render="Listbox" zPosition="0" transparent="1" position="0,0" size="0,0">
-    <convert type="StringList" />
-    </widget>
-    <widget name="left" position="650,1005" zPosition="2" size="64,64" pixmap="/usr/lib/enigma2/python/Plugins/Extensions/BMediaCenter/skins/defaultHD/images/MenuIconSettingssw.png" transparent="1" alphatest="blend" scale="1" />
-    <widget name="middle" position="24,124" zPosition="-18" size="1872,836" pixmap="/usr/lib/enigma2/python/Plugins/Extensions/BMediaCenter/skins/defaultHD/images/BMediaCenter.png" transparent="1" alphatest="blend" scale="1" />
-    <widget name="right" position="1210,1005" zPosition="3" size="64,64" pixmap="/usr/lib/enigma2/python/Plugins/Extensions/BMediaCenter/skins/defaultHD/images/MenuIconVideosw.png" transparent="1" alphatest="blend" scale="1" />
-    <widget name="text" zPosition="1" transparent="4" halign="center" valign="center" position="774,997" size="374,80" font="Regular; 54" />
-    <widget source="menu" render="Listbox" zPosition="0" transparent="1" position="0,0" size="0,0">
-    <convert type="StringList" />
-    </widget>
-    <!--
-    <widget source="menu" render="Pixmap" transparent="1" zPosition="2" pixmap="/usr/lib/enigma2/python/Plugins/Extensions/BMediaCenter/skins/defaultHD/images/dock_ap.png" position="925,1884" size="64,64" alphatest="on" scale="1">
-    <convert type="MenuEntryCompare">menu_music</convert>
-    <convert type="ConditionalShowHide" />
-    </widget>
-    <widget source="menu" render="Pixmap" transparent="1" zPosition="2" pixmap="/usr/lib/enigma2/python/Plugins/Extensions/BMediaCenter/skins/defaultHD/images/dock_video.png" position="925,1884" size="64,64" alphatest="on" scale="1">
-    <convert type="MenuEntryCompare">menu_video</convert>
-    <convert type="ConditionalShowHide" />
-    </widget>
-    <widget source="menu" render="Pixmap" transparent="1" zPosition="2" pixmap="/usr/lib/enigma2/python/Plugins/Extensions/BMediaCenter/skins/defaultHD/images/dock_picture.png" position="925,1884" size="64,64" alphatest="on" scale="1">
-    <convert type="MenuEntryCompare">menu_pictures</convert>
-    <convert type="ConditionalShowHide" />
-    </widget>
-    <widget source="menu" render="Pixmap" transparent="1" zPosition="2" pixmap="/usr/lib/enigma2/python/Plugins/Extensions/BMediaCenter/skins/defaultHD/images/dock_vlc.png" position="925,1884" size="64,64" alphatest="on" scale="1">
-    <convert type="MenuEntryCompare">menu_vlc</convert>
-    <convert type="ConditionalShowHide" />
-    </widget>
-    <widget source="menu" render="Pixmap" transparent="1" zPosition="2" pixmap="/usr/lib/enigma2/python/Plugins/Extensions/BMediaCenter/skins/defaultHD/images/dock_webradio.png" position="925,1884" size="64,64" alphatest="on" scale="1">
-    <convert type="MenuEntryCompare">menu_radio</convert>
-    <convert type="ConditionalShowHide" />
-    </widget>
-    <widget source="menu" render="Pixmap" transparent="1" zPosition="2" pixmap="/usr/lib/enigma2/python/Plugins/Extensions/BMediaCenter/skins/defaultHD/images/dock_settings.png" position="925,1884" size="64,64" alphatest="on" scale="1">
-    <convert type="MenuEntryCompare">menu_settings</convert>
-    <convert type="ConditionalShowHide" />
-    </widget>
-    -->
-    <ePixmap position="10,28" size="100,40" pixmap="/usr/lib/enigma2/python/Plugins/Extensions/BMediaCenter/plugin.png" transparent="1" alphatest="blend" zPosition="3" scale="1" />
-    <ePixmap position="1800,1018" size="60,36" pixmap="/usr/lib/enigma2/python/Plugins/Extensions/BMediaCenter/icons/key_ok.png" transparent="1" alphatest="blend" zPosition="3" scale="1" />
-    <ePixmap pixmap="/usr/lib/enigma2/python/Plugins/Extensions/BMediaCenter/icons/left.png" position="730,1023" size="35,35" alphatest="blend" scale="1" />
-    <ePixmap pixmap="/usr/lib/enigma2/python/Plugins/Extensions/BMediaCenter/icons/right.png" position="1163,1023" size="35,35" alphatest="blend" scale="1" />
-  </screen>
-    <!-- DMC Settings Menu -->
-  <screen name="MC_Settings" position="0,0" size="1920,1080" resolution="1920,1080" title="Home" flags="wfNoBorder" backgroundColor="black">
-    <eLabel text="DMC Settings" position="120,25" size="720,50" font="Regular; 36" halign="left" valign="center" foregroundColor="#0050bbff" backgroundColor="black" transparent="1" zPosition="1" />
-    <ePixmap pixmap="/usr/lib/enigma2/python/Plugins/Extensions/BMediaCenter/skins/defaultHD/images/Browser.png" position="-2,0" zPosition="-20" size="1920,1080" scale="1" />
-    <widget source="global.CurrentTime" render="Label" position="1280,30" size="600,40" font="Regular; 32" halign="right" foregroundColor="#00ccffff" backgroundColor="black" transparent="1">
-    <convert type="ClockToText">Format:%a, %d.%m.%Y   %H:%M</convert>
-    </widget>
-    <ePixmap position="1720,1018" size="60,36" zPosition="10" pixmap="/usr/lib/enigma2/python/Plugins/Extensions/BMediaCenter/icons/key_ok.png" transparent="1" alphatest="blend" scale="1" />
-    <ePixmap position="1800,1018" size="60,36" zPosition="10" pixmap="/usr/lib/enigma2/python/Plugins/Extensions/BMediaCenter/icons/key_exit.png" transparent="1" alphatest="blend" scale="1" />
-    <ePixmap pixmap="/usr/lib/enigma2/python/Plugins/Extensions/BMediaCenter/skins/defaultHD/images/dock_settings.png" position="20,12" size="80,80" zPosition="4" transparent="1" alphatest="on" scale="1" />
-    <widget name="configlist" position="385,235" zPosition="3" size="1150,605" itemHeight="45" font="Regular; 32" scrollbarMode="showOnDemand" transparent="1" />
-    <ePixmap name="" position="24,124" zPosition="-18" size="1872,836" pixmap="/usr/lib/enigma2/python/Plugins/Extensions/BMediaCenter/skins/defaultHD/images/MenuIconSettings.png" transparent="1" alphatest="blend" scale="1" />
-  </screen>
-    <!-- DMC Favorite Folders -->
-  <screen name="MC_FavoriteFolders" position="0,0" size="1920,1080" resolution="1920,1080" title="Favorite Folders" flags="wfNoBorder" backgroundColor="black">
-    <ePixmap pixmap="/usr/lib/enigma2/python/Plugins/Extensions/BMediaCenter/skins/defaultHD/images/Browser.png" position="0,0" zPosition="-20" size="1920,1080" scale="1" />
-    <ePixmap pixmap="/usr/lib/enigma2/python/Plugins/Extensions/BMediaCenter/skins/defaultHD/images/MenuIconVideo.png" position="24,124" zPosition="-18" size="1872,836" transparent="1" alphatest="blend" scale="1" />
-    <ePixmap pixmap="/usr/lib/enigma2/python/Plugins/Extensions/BMediaCenter/skins/defaultHD/images/folder.png" position="20,12" size="80,80" zPosition="4" transparent="1" alphatest="on" scale="1" />
-    <widget source="global.CurrentTime" render="Label" position="1280,30" size="600,40" font="Regular; 32" halign="right" foregroundColor="#00ccffff" backgroundColor="black" transparent="1">
-    <convert type="ClockToText">Format:%a, %d.%m.%Y   %H:%M</convert>
-    </widget>
-    <widget source="title" transparent="1" render="Label" zPosition="2" position="120,25" size="720,50" foregroundColor="#0050bbff" backgroundColor="black" halign="left" valign="center" font="Regular;36" />
-    <ePixmap pixmap="/usr/lib/enigma2/python/Plugins/Extensions/BMediaCenter/icons/key_red.png" position="23,1018" size="35,35" alphatest="off" scale="1" />
-    <ePixmap pixmap="/usr/lib/enigma2/python/Plugins/Extensions/BMediaCenter/icons/key_green.png" position="323,1018" size="35,35" alphatest="off" scale="1" />
-    <ePixmap pixmap="/usr/lib/enigma2/python/Plugins/Extensions/BMediaCenter/icons/key_yellow.png" position="623,1018" size="35,35" alphatest="off" scale="1" />
-    <ePixmap pixmap="/usr/lib/enigma2/python/Plugins/Extensions/BMediaCenter/icons/key_blue.png" position="923,1018" size="35,35" alphatest="off" scale="1" />
-    <widget name="key_red" render="Label" position="70,1000" size="240,70" zPosition="1" valign="center" font="Regular; 27" halign="left" backgroundColor="black" transparent="1" />
-    <widget name="key_green" render="Label" position="370,1000" size="240,70" zPosition="1" valign="center" font="Regular; 27" halign="left" backgroundColor="black" transparent="1" />
-    <widget name="key_yellow" render="Label" position="670,1000" size="240,70" zPosition="1" valign="center" font="Regular; 27" halign="left" backgroundColor="black" transparent="1" />
-    <widget name="key_blue" render="Label" position="970,1000" size="240,70" zPosition="1" valign="center" font="Regular; 27" halign="left" backgroundColor="black" transparent="1" />
-    <widget source="favoritelist" render="Listbox" zPosition="2" transparent="1" itemHeight="45" font="Regular; 32" position="385,235" size="1150,605" scrollbarMode="showOnDemand" foregroundColorSelected="#0050bbff">
-    <convert type="StringList" />
-    </widget>
-  </screen>
-    <!-- DMC Audio Player -->
-  <screen name="MC_AudioPlayer" position="0,0" size="1920,1080" resolution="1920,1080" title="Audio Player" flags="wfNoBorder" backgroundColor="black">
-    <eLabel text="Audio Player" position="120,25" size="720,50" font="Regular; 36" halign="left" valign="center" foregroundColor="#0050bbff" backgroundColor="black" transparent="1" zPosition="1" />
-    <ePixmap pixmap="/usr/lib/enigma2/python/Plugins/Extensions/BMediaCenter/skins/defaultHD/images/Browser.png" position="0,0" zPosition="-20" size="1920,1080" scale="1" />
-    <widget source="global.CurrentTime" render="Label" position="1280,30" size="600,40" font="Regular; 32" halign="right" foregroundColor="#00ccffff" backgroundColor="black" transparent="1">
-      <convert type="ClockToText">Format:%a, %d.%m.%Y   %H:%M</convert>
-    </widget>
-    <widget source="session.CurrentService" render="Label" position="1000,570" size="150,40" zPosition="6" font="Regular; 30" halign="left" transparent="1">
-      <convert type="ServicePosition">Position,ShowHours</convert>
-    </widget>
-    <widget source="session.CurrentService" render="Label" position="1399,570" size="150,40" zPosition="6" font="Regular; 30" halign="right" transparent="1">
-      <convert type="ServicePosition">Remaining,InMinutes</convert>
-    </widget>
-    <widget source="session.CurrentService" render="Progress" position="1000,551" size="550,9" zPosition="6" transparent="1">
-      <convert type="ServicePosition">Position</convert>
-    </widget>
-    <eLabel name="" position="1000,555" size="550,1" backgroundColor="#0050bbff" zPosition="5" />
-    <ePixmap pixmap="/usr/lib/enigma2/python/Plugins/Extensions/BMediaCenter/skins/defaultHD/images/folder_path.png" position="181,136" zPosition="2" size="64,64" transparent="1" alphatest="on" scale="1" />
-    <ePixmap pixmap="/usr/lib/enigma2/python/Plugins/Extensions/BMediaCenter/icons/key_red.png" position="23,1018" size="35,35" alphatest="blend" scale="1" />
-    <ePixmap pixmap="/usr/lib/enigma2/python/Plugins/Extensions/BMediaCenter/icons/key_yellow.png" position="623,1018" size="35,35" alphatest="blend" scale="1" />
-    <ePixmap pixmap="/usr/lib/enigma2/python/Plugins/Extensions/BMediaCenter/icons/key_blue.png" position="923,1018" size="35,35" alphatest="blend" scale="1" />
-    <eLabel text="Playlist/Filelist" position="70,1000" size="240,70" zPosition="1" valign="center" font="Regular; 27" halign="left" backgroundColor="black" transparent="1" />
-    <eLabel text="Play / Pause" position="1205,570" size="180,40" zPosition="1" valign="center" font="Regular; 27" halign="left" backgroundColor="black" transparent="1" />
-    <eLabel text="Zur Playlist" position="670,1000" size="240,70" zPosition="1" valign="center" font="Regular; 27" halign="left" backgroundColor="black" transparent="1" />
-    <eLabel text="Settings" position="970,1000" size="240,70" zPosition="1" valign="center" font="Regular; 27" halign="left" backgroundColor="black" transparent="1" />
-    <widget name="green" pixmap="/usr/lib/enigma2/python/Plugins/Extensions/BMediaCenter/icons/repeatoffgreen.png" position="365,1025" size="240,27" zPosition="2" transparent="1" alphatest="blend" scale="1" />
-    <widget name="text" zPosition="6" transparent="1" halign="center" position="1000,620" size="550,250" foregroundColor="white" />
-    <widget name="coverArt" position="1570,220" size="320,400" zPosition="6" pixmap="/usr/lib/enigma2/python/Plugins/Extensions/BMediaCenter/skins/defaultHD/images/no_cover.png" transparent="1" alphatest="on" scale="1" />
-    <widget name="filelist" enableWrapAround="1" font="Regular; 32" transparent="1" position="180,222" zPosition="6" size="800,650" scrollbarMode="showNever" />
-    <widget name="fileinfo" zPosition="6" font="Regular; 30" transparent="1" halign="left" position="1000,222" size="550,260" foregroundColor="white" />
-    <widget name="currentfavname" zPosition="6" transparent="1" halign="left" position="1001,500" size="550,40" font="Regular;32" foregroundColor="white" />
-   <widget name="currentfolder" zPosition="6" transparent="1" halign="left" position="260,149" size="1600,40" font="Regular; 30" foregroundColor="white" backgroundColor="black" />
-    <ePixmap name="mb_bgdockap" position="20,12" zPosition="3" size="80,80" pixmap="/usr/lib/enigma2/python/Plugins/Extensions/BMediaCenter/skins/defaultHD/images/dock_ap.png" transparent="1" alphatest="on" scale="1" />
-    <ePixmap name="skipback" position="1466,834" zPosition="7" size="80,32" pixmap="/usr/lib/enigma2/python/Plugins/Extensions/BMediaCenter/icons/key_left_right.png" transparent="1" alphatest="on" scale="1" />
-    <widget name="play" pixmap="/usr/lib/enigma2/python/Plugins/Extensions/BMediaCenter/icons/stop_enabled.png" position="1163,575" size="32,32" zPosition="6" transparent="1" alphatest="on" scale="1" />
-    <widget name="screensaver" position="0,0" zPosition="9" size="1920,1080" pixmap="/usr/lib/enigma2/python/Plugins/Extensions/BMediaCenter/skins/defaultHD/images/no_coverArt.png" alphatest="on" scale="1" />
-    <ePixmap pixmap="/usr/lib/enigma2/python/Plugins/Extensions/BMediaCenter/icons/key_green.png" position="323,1018" size="35,35" alphatest="blend" scale="1" />
-    <ePixmap pixmap="/usr/lib/enigma2/python/Plugins/Extensions/BMediaCenter/skins/defaultHD/images/MenuIconMusic.png" position="24,124" zPosition="-18" size="1872,836" transparent="1" alphatest="blend" scale="1" />
-    <ePixmap pixmap="/usr/lib/enigma2/python/Plugins/Extensions/BMediaCenter/icons/key_info.png" position="1223,1018" size="60,36" alphatest="on" scale="1" />
-    <eLabel text="Lyrics" position="1295,1000" size="240,70" zPosition="1" valign="center" font="Regular; 27" halign="left" backgroundColor="black" transparent="1" />
-  </screen>
-    <!-- DMC Audio Playlist -->
-  <screen name="MC_AudioPlaylist" position="0,0" size="1920,1080" resolution="1920,1080" title="Music Playlist" flags="wfNoBorder" backgroundColor="black">
-    <eLabel text="Music Playlist" position="120,25" size="720,50" font="Regular; 36" halign="left" valign="center" foregroundColor="#0050bbff" backgroundColor="black" transparent="1" zPosition="1" />
-    <ePixmap pixmap="/usr/lib/enigma2/python/Plugins/Extensions/BMediaCenter/skins/defaultHD/images/Browser.png" position="0,0" zPosition="-20" size="1920,1080" scale="1" />
-    <widget source="global.CurrentTime" render="Label" position="1280,30" size="600,40" font="Regular; 32" halign="right" foregroundColor="#00ccffff" backgroundColor="black" transparent="1">
-    <convert type="ClockToText">Format:%a, %d.%m.%Y   %H:%M</convert>
-    </widget>
-    <ePixmap pixmap="/usr/lib/enigma2/python/Plugins/Extensions/BMediaCenter/skins/defaultHD/images/MenuIconMusic.png" position="24,124" zPosition="-18" size="1872,836" transparent="1" alphatest="blend" scale="1" />
-    <ePixmap name="mb_bgdockapplaylist" position="20,12" zPosition="3" size="80,80" pixmap="/usr/lib/enigma2/python/Plugins/Extensions/BMediaCenter/skins/defaultHD/images/dock_applaylist.png" transparent="1" alphatest="on" scale="1" />
-    <widget name="key_red" position="70,1000" size="240,70" zPosition="1" valign="center" font="Regular; 27" halign="left" backgroundColor="black" transparent="1" />
-    <widget name="key_green" position="370,1000" size="240,70" zPosition="1" valign="center" font="Regular; 27" halign="left" backgroundColor="black" transparent="1" />
-    <widget name="key_yellow" position="670,1000" size="240,70" zPosition="1" valign="center" font="Regular; 27" halign="left" backgroundColor="black" transparent="1" />
-    <widget name="key_blue" position="970,1000" size="240,70" zPosition="1" valign="center" font="Regular; 27" halign="left" backgroundColor="black" transparent="1" />
-    <ePixmap pixmap="/usr/lib/enigma2/python/Plugins/Extensions/BMediaCenter/icons/key_red.png" position="23,1018" size="35,35" alphatest="blend" scale="1" />
-    <ePixmap pixmap="/usr/lib/enigma2/python/Plugins/Extensions/BMediaCenter/icons/key_green.png" position="323,1018" size="35,35" alphatest="blend" scale="1" />
-    <ePixmap pixmap="/usr/lib/enigma2/python/Plugins/Extensions/BMediaCenter/icons/key_yellow.png" position="623,1018" size="35,35" alphatest="blend" scale="1" />
-    <ePixmap pixmap="/usr/lib/enigma2/python/Plugins/Extensions/BMediaCenter/icons/key_blue.png" position="923,1018" size="35,35" alphatest="blend" scale="1" />
-    <widget name="coverArt" position="1000,570" size="240,300" zPosition="6" pixmap="/usr/lib/enigma2/python/Plugins/Extensions/BMediaCenter/skins/defaultHD/images/no_cover.png" transparent="1" alphatest="blend" scale="1" />
-    <widget name="screensaver" position="0,0" zPosition="9" size="1920,1080" pixmap="/usr/lib/enigma2/python/Plugins/Extensions/BMediaCenter/skins/defaultHD/images/no_coverArt.png" alphatest="on" scale="1" />
-    <widget name="playlist" position="180,218" zPosition="6" size="800,655" scrollbarMode="showOnDemand" transparent="1" />
-    <widget source="session.CurrentService" render="Label" position="1000,520" size="150,40" zPosition="6" font="Regular; 28" halign="center" transparent="1">
-    <convert type="ServicePosition">Position,ShowHours</convert>
-    </widget>
-      <widget source="session.CurrentService" render="Label" position="1399,520" size="150,40" zPosition="6" font="Regular; 28" halign="center" transparent="1">
-      <convert type="ServicePosition">Remaining,InMinutes</convert>
-    </widget>
-      <widget source="session.CurrentService" render="Progress" position="1000,500" size="550,9" zPosition="6" transparent="1">
-      <convert type="ServicePosition">Position</convert>
-    </widget>
-    <eLabel text="Play / Pause" position="1205,520" size="180,40" zPosition="1" valign="center" font="Regular; 27" halign="left" backgroundColor="black" transparent="1" />
-    <widget name="play" pixmap="/usr/lib/enigma2/python/Plugins/Extensions/BMediaCenter/icons/stop_enabled.png" position="1163,525" size="32,32" zPosition="6" transparent="1" alphatest="on" scale="1" />
-    <eLabel name="" position="1000,504" size="550,1" backgroundColor="#0050bbff" zPosition="5" />
-    <widget name="fileinfo" zPosition="6" transparent="1" halign="left" position="1000,222" size="550,260" font="Regular; 28" foregroundColor="grey" />
-    <ePixmap pixmap="/usr/lib/enigma2/python/Plugins/Extensions/BMediaCenter/skins/defaultHD/images/folder_path.png" position="361,136" zPosition="2" size="64,64" transparent="1" alphatest="on" scale="1" />
-    <widget name="currentfolder" zPosition="6" transparent="1" halign="left" position="439,156" size="800,40" font="Regular;28" foregroundColor="white" backgroundColor="black" />
-    <ePixmap pixmap="/usr/lib/enigma2/python/Plugins/Extensions/BMediaCenter/icons/key_info.png" position="1223,1018" size="60,36" alphatest="on" scale="1" />
-    <eLabel text="Lyrics" position="1295,1000" size="240,70" zPosition="1" valign="center" font="Regular; 27" halign="left" backgroundColor="black" transparent="1" />
-    <ePixmap pixmap="/usr/lib/enigma2/python/Plugins/Extensions/BMediaCenter/icons/key_menu.png" position="1548,1018" size="60,36" alphatest="on" scale="1" />
-    <eLabel text="Settings" position="1620,1000" size="240,70" zPosition="1" valign="center" font="Regular; 27" halign="left" backgroundColor="black" transparent="1" />
-  </screen>
-    <!-- DMC Audio Playersetting -->
-  <screen name="AudioPlayerSettings" position="0,0" size="1920,1080" resolution="1920,1080" flags="wfNoBorder" title="Audioplayer Settings" backgroundColor="black">
-      <eLabel text="Audioplayer Settings" position="120,25" size="720,50" font="Regular; 36" halign="left" valign="center" foregroundColor="#0050bbff" backgroundColor="black" transparent="1" zPosition="1" />
-      <ePixmap pixmap="/usr/lib/enigma2/python/Plugins/Extensions/BMediaCenter/skins/defaultHD/images/Browser.png" position="0,0" zPosition="-20" size="1920,1080" scale="1" />
-      <widget source="global.CurrentTime" render="Label" position="1280,30" size="600,40" font="Regular; 32" halign="right" foregroundColor="#00ccffff" backgroundColor="black" transparent="1">
-      <convert type="ClockToText">Format:%a, %d.%m.%Y   %H:%M</convert>
-      </widget>
-      <ePixmap pixmap="/usr/lib/enigma2/python/Plugins/Extensions/BMediaCenter/skins/defaultHD/images/MenuIconMusic.png" position="24,124" zPosition="-18" size="1872,836" transparent="1" alphatest="blend" scale="1" />
-      <ePixmap name="mb_bgdockapsettings" position="20,12" zPosition="3" size="80,80" pixmap="/usr/lib/enigma2/python/Plugins/Extensions/BMediaCenter/skins/defaultHD/images/dock_apsettings.png" transparent="1" alphatest="on" scale="1" />
-      <widget name="configlist" position="385,235" zPosition="3" size="1150,605" font="Regular; 34" itemHeight="45" scrollbarMode="showOnDemand" transparent="1" />
-    </screen>
-    <!-- DMC Lyrics -->
-  <screen name="Lyrics" position="0,0" size="1920,1080" resolution="1920,1080" flags="wfNoBorder" title="Lyrics" backgroundColor="black">
-      <eLabel text="Lyrics" position="120,25" size="720,50" font="Regular; 36" halign="left" valign="center" foregroundColor="#0050bbff" backgroundColor="black" transparent="1" zPosition="1" />
-      <ePixmap pixmap="/usr/lib/enigma2/python/Plugins/Extensions/BMediaCenter/skins/defaultHD/images/Browser.png" position="0,0" zPosition="-20" size="1920,1080" scale="1" />
-      <widget source="global.CurrentTime" render="Label" position="1280,30" size="600,40" font="Regular; 32" halign="right" foregroundColor="#00ccffff" backgroundColor="black" transparent="1">
-      <convert type="ClockToText">Format:%a, %d.%m.%Y   %H:%M</convert>
-      </widget>
-      <ePixmap pixmap="/usr/lib/enigma2/python/Plugins/Extensions/BMediaCenter/skins/defaultHD/images/MenuIconMusic.png" position="24,124" zPosition="-18" size="1872,836" transparent="1" alphatest="blend" scale="1" />
-      <ePixmap name="mb_bgdockapplaylist" position="20,12" zPosition="3" size="80,80" pixmap="/usr/lib/enigma2/python/Plugins/Extensions/BMediaCenter/skins/defaultHD/images/dock_aplyric.png" transparent="1" alphatest="on" scale="1" />
-      <widget name="coverly" position="1570,350" size="320,400" zPosition="9" pixmap="/usr/lib/enigma2/python/Plugins/Extensions/BMediaCenter/skins/defaultHD/images/no_cover.png" transparent="1" alphatest="on" scale="1" />
-      <widget name="headertext" position="422,223" zPosition="3" size="878,40" font="Regular; 32" transparent="1" foregroundColor="yellow" backgroundColor="black" halign="center" />
-      <widget name="resulttext" position="418,824" zPosition="3" size="882,35" font="Regular; 28" transparent="1" backgroundColor="black" halign="center" />
-      <widget name="lyric_text" position="225,280" zPosition="4" size="1282,530" font="Regular; 40" transparent="1" backgroundColor="black" />
-    </screen>
-    <!-- DMC MC Webradio -->
-  <screen name="MC_WebRadio" position="0,0" size="1920,1080" resolution="1920,1080" title="Audio Player" flags="wfNoBorder" backgroundColor="black">
-      <eLabel text="Web Radio" position="120,25" size="720,50" font="Regular; 36" halign="left" valign="center" foregroundColor="#0050bbff" backgroundColor="black" transparent="1" zPosition="1" />
-      <ePixmap pixmap="/usr/lib/enigma2/python/Plugins/Extensions/BMediaCenter/skins/defaultHD/images/Browser.png" position="0,0" zPosition="-20" size="1920,1080" scale="1" />
-      <widget source="global.CurrentTime" render="Label" position="1280,30" size="600,40" font="Regular; 32" halign="right" foregroundColor="#00ccffff" backgroundColor="black" transparent="1">
-      <convert type="ClockToText">Format:%a, %d.%m.%Y   %H:%M</convert>
-      </widget>
-      <ePixmap pixmap="/usr/lib/enigma2/python/Plugins/Extensions/BMediaCenter/skins/defaultHD/images/MenuIconRadio.png" position="24,124" zPosition="-18" size="1872,836" transparent="1" alphatest="blend" scale="1" />
-      <ePixmap name="mb_bgdockapplaylist" position="20,12" zPosition="3" size="80,80" pixmap="/usr/lib/enigma2/python/Plugins/Extensions/BMediaCenter/skins/defaultHD/images/dock_webradio.png" transparent="1" alphatest="on" scale="1" />
-      <ePixmap pixmap="/usr/lib/enigma2/python/Plugins/Extensions/BMediaCenter/icons/key_red.png" position="23,1018" size="35,35" alphatest="blend" scale="1" />
-      <ePixmap pixmap="/usr/lib/enigma2/python/Plugins/Extensions/BMediaCenter/icons/key_green.png" position="323,1018" size="35,35" alphatest="blend" scale="1" />
-      <widget name="play" pixmap="/usr/lib/enigma2/python/Plugins/Extensions/BMediaCenter/icons/stop_enabled.png" position="988,1022" size="32,32" zPosition="6" transparent="1" alphatest="on" scale="1" />
-      <ePixmap pixmap="/usr/lib/enigma2/python/Plugins/Extensions/BMediaCenter/icons/key_blue.png" position="623,1018" size="35,35" alphatest="blend" scale="1" />
-      <widget name="filelist" itemHeight="45" transparent="1" font="Regular; 32" position="370,222" zPosition="5" size="600,635" scrollbarMode="showOnDemand" />
-      <widget name="fileinfo" zPosition="6" transparent="1" halign="left" position="1000,222" size="550,635" font="Regular; 30" foregroundColor="grey" />
-      <widget name="screensaver" position="0,0" zPosition="9" size="1920,1080" pixmap="/usr/lib/enigma2/python/Plugins/Extensions/BMediaCenter/skins/defaultHD/images/no_coverArt.png" alphatest="on" scale="1" />
-      <widget source="session.CurrentService" render="Label" position="1271,1018" size="240,40" zPosition="6" font="Regular; 28" halign="left" transparent="1" foregroundColor="#0050bbff">
-      <convert type="ServicePosition">Position,ShowHours</convert>
-      </widget>
-      <eLabel text="Delete" position="70,1000" size="240,70" zPosition="1" valign="center" font="Regular; 27" halign="left" backgroundColor="black" transparent="1" />
-      <eLabel text="Download" position="370,1000" size="240,70" zPosition="1" valign="center" font="Regular; 27" halign="left" backgroundColor="black" transparent="1" />
-      <eLabel text="Play / Pause" position="1028,1018" size="240,40" zPosition="1" valign="center" font="Regular; 28" halign="left" backgroundColor="black" transparent="1" foregroundColor="#0050bbff" />
-      <eLabel text="Settings" position="670,1000" size="240,70" zPosition="1" valign="center" font="Regular; 27" halign="left" backgroundColor="black" transparent="1" />
-    </screen>
-    <!-- DMC MC Webdown -->
-  <screen name="MC_WebDown" position="0,0" size="1920,1080" resolution="1920,1080" title="Home" flags="wfNoBorder" backgroundColor="black">
-      <eLabel text="Web Download" position="120,25" size="720,50" font="Regular; 36" halign="left" valign="center" foregroundColor="#0050bbff" backgroundColor="black" transparent="1" zPosition="1" />
-      <ePixmap pixmap="/usr/lib/enigma2/python/Plugins/Extensions/BMediaCenter/skins/defaultHD/images/Browser.png" position="0,0" zPosition="-20" size="1920,1080" scale="1" />
-      <widget source="global.CurrentTime" render="Label" position="1280,30" size="600,40" font="Regular; 32" halign="right" foregroundColor="#00ccffff" backgroundColor="black" transparent="1">
-      <convert type="ClockToText">Format:%a, %d.%m.%Y   %H:%M</convert>
-      </widget>
-      <ePixmap pixmap="/usr/lib/enigma2/python/Plugins/Extensions/BMediaCenter/skins/defaultHD/images/MenuIconRadio.png" position="24,124" zPosition="-18" size="1872,836" transparent="1" alphatest="blend" scale="1" />
-      <ePixmap name="mb_bgdockapplaylist" position="20,12" zPosition="3" size="80,80" pixmap="/usr/lib/enigma2/python/Plugins/Extensions/BMediaCenter/skins/defaultHD/images/dock_webradio.png" transparent="1" alphatest="on" scale="1" />
-      <widget source="menu" render="Listbox" transparent="1" position="417,259" zPosition="5" size="1082,550">
-      <convert type="StringList" />
-      </widget>
-      <widget source="session.CurrentService" render="Label" position="842,1011" size="240,40" zPosition="6" font="Regular; 32" halign="center" transparent="1" foregroundColor="#0050bbff">
-      <convert type="ServicePosition">Position,ShowHours</convert>
-      </widget>
-    </screen>
-    <!-- DMC Video Player -->
-  <screen name="VideoPlayerSettings" position="0,0" size="1920,1080" resolution="1920,1080" flags="wfNoBorder" title="VideoPlayerSettings" backgroundColor="black">
-      <eLabel text="Video Player Settings" position="120,25" size="720,50" font="Regular; 36" halign="left" valign="center" foregroundColor="#0050bbff" backgroundColor="black" transparent="1" zPosition="1" />
-      <ePixmap pixmap="/usr/lib/enigma2/python/Plugins/Extensions/BMediaCenter/skins/defaultHD/images/Browser.png" position="0,0" zPosition="-20" size="1920,1080" scale="1" />
-      <widget source="global.CurrentTime" render="Label" position="1280,30" size="600,40" font="Regular; 32" halign="right" foregroundColor="#00ccffff" backgroundColor="black" transparent="1">
-      <convert type="ClockToText">Format:%a, %d.%m.%Y   %H:%M</convert>
-      </widget>
-      <ePixmap pixmap="/usr/lib/enigma2/python/Plugins/Extensions/BMediaCenter/skins/defaultHD/images/MenuIconVideo.png" position="24,124" zPosition="-18" size="1872,836" transparent="1" alphatest="blend" scale="1" />
-      <ePixmap name="mb_bgdockapsettings" position="20,12" zPosition="3" size="80,80" pixmap="/usr/lib/enigma2/python/Plugins/Extensions/BMediaCenter/skins/defaultHD/images/dock_settings.png" transparent="1" alphatest="on" scale="1" />
-      <widget name="config" font="Regular; 32" itemHeight="45" position="417,259" zPosition="3" size="1082,550" scrollbarMode="showOnDemand" transparent="1" />
-    </screen>
-      <!-- MC_VideoPlayer -->
-  <screen name="MC_VideoPlayer" position="0,0" size="1920,1080" resolution="1920,1080" title="Video Player" flags="wfNoBorder" backgroundColor="black">
-    <eLabel text="Video Player" position="120,25" size="720,50" font="Regular; 36" halign="left" valign="center" foregroundColor="#0050bbff" backgroundColor="black" transparent="1" zPosition="1" />
-    <ePixmap pixmap="/usr/lib/enigma2/python/Plugins/Extensions/BMediaCenter/skins/defaultHD/images/Browser.png" position="0,0" zPosition="-20" size="1920,1080" scale="1" />
-    <widget source="global.CurrentTime" render="Label" position="1280,30" size="600,40" font="Regular; 32" halign="right" foregroundColor="#00ccffff" backgroundColor="black" transparent="1">
-    <convert type="ClockToText">Format:%a, %d.%m.%Y   %H:%M</convert>
-    </widget>
-    <widget name="currentfolder" zPosition="5" transparent="1" halign="left" position="500,30" size="900,40" font="Regular; 32" foregroundColor="white" backgroundColor="black" />
-    <ePixmap pixmap="/usr/lib/enigma2/python/Plugins/Extensions/BMediaCenter/skins/defaultHD/images/MenuIconVideo.png" position="20,120" zPosition="-18" size="1880,844" transparent="1" alphatest="blend" scale="1" />
-    <ePixmap name="mb_bgdockapsettings" position="20,12" zPosition="3" size="80,80" pixmap="/usr/lib/enigma2/python/Plugins/Extensions/BMediaCenter/skins/defaultHD/images/dock_video.png" transparent="1" alphatest="on" scale="1" />
-    <widget name="filelist" font="Regular; 32" itemHeight="45" transparent="1" enableWrapAround="1" position="40,140" zPosition="5" size="1179,760" scrollbarMode="showOnDemand" />
-  <!--  <widget name="new widget" position="0, 0" size="10, 10" /> -->
-    <ePixmap name="mb_bgdockapsettings" position="420,15" zPosition="3" size="64,64" pixmap="/usr/lib/enigma2/python/Plugins/Extensions/BMediaCenter/skins/defaultHD/images/folder_path.png" transparent="1" alphatest="on" scale="1" />
-
-
-    <ePixmap position="923,1018" zPosition="4" size="32,32" pixmap="/usr/lib/enigma2/python/Plugins/Extensions/BMediaCenter/icons/play_enabled.png" transparent="1" alphatest="blend" scale="1" />
-    <eLabel text="OK / Play" position="970,1000" size="240,70" font="Regular; 27" halign="left" valign="center" backgroundColor="black" transparent="1" zPosition="1" />
-    <widget source="Service" render="RunningText" options="movetype=running,startpoint=0,direction=left,steptime=40,repeat=5,startdelay=900,always=0" position="50,917" size="1140,36" zPosition="2" font="Regular; 32" halign="left" valign="center" transparent="1" foregroundColor="white" backgroundColor="black"> 
-    <convert type="MovieInfo">ShortDescription</convert>
-    </widget>
-    <widget source="Service" render="Label" position="1641,483" size="240,40" zPosition="10" font="Regular;28" halign="left" foregroundColor="white" backgroundColor="black" transparent="1">
-    <convert type="MovieInfo">FileSize</convert>
-    </widget>
-    <widget source="Service" render="Label" position="1520,483" size="120,40" font="Regular;28" foregroundColor="white" backgroundColor="black" halign="left" transparent="1">
-      <convert type="ServiceTime">Duration</convert>
-      <convert type="ClockToText">InMinutes</convert>
-    </widget>
-      <widget source="Service" render="Cover" position="1260,260" size="229,304" zPosition="5" transparent="1" alphatest="blend" />
-      <widget source="Service" zPosition="10" render="RunningText" options="movetype=running,startdelay=6000,steptime=60,direction=top,startpoint=0,wrap=1,always=0,repeat=2,oneshot=1" position="1260,600" size="620,345" font="Regular;32" transparent="1" valign="top">
-      <convert type="EventName">ExtendedDescription</convert>
-    </widget>
-      <widget source="Service" zPosition="10" render="Label" position="1260,140" size="620,37" font="Regular; 32" transparent="1" halign="left">
-      <convert type="MovieInfo">RecordServiceName</convert>
-    </widget>
-    <widget source="Service" render="Picon" position="1515,260" zPosition="10" size="330,198" transparent="1" alphatest="blend" scale="1">
-      <convert type="MovieInfo">RecordServiceRef</convert>
-    </widget>
-    <widget source="Service" font="Regular; 32" position="1260,190" render="RunningText" options="movetype=running,startpoint=0,direction=left,steptime=40,repeat=5,startdelay=900,always=0" size="620,37" transparent="1" zPosition="1" halign="left">
-      <convert type="EventName">Name</convert>
-    </widget>
-    <panel name="ColorButtons"/>
-   <widget source="moviedetailsbg" render="Pixmap" pixmap="/usr/lib/enigma2/python/Plugins/Extensions/BMediaCenter/skins/defaultHD/images/Bg_moviedetails.png" position="22,122" size="1177,787" transparent="0" alphatest="on" scale="1" zPosition="-17" objectTypes="moviedetailsbg,StaticText">
-      <convert type="ConditionalShowHide" />
-    </widget>
-    <widget name="moviedetails" position="52,152" size="1116,724" font="Regular;32" splitPosition="200" transparent="1" />  
-  </screen>
-    <!-- DMC Picture Player -->
-  <screen name="MC_PictureViewer" position="0,0" size="1920,1080" resolution="1920,1080" title="Pic Viewer" flags="wfNoBorder" backgroundColor="black">
-      <eLabel text="Picture Viewer" position="120,25" size="720,50" font="Regular; 36" halign="left" valign="center" foregroundColor="#0050bbff" backgroundColor="black" transparent="1" zPosition="1" />
-      <ePixmap pixmap="/usr/lib/enigma2/python/Plugins/Extensions/BMediaCenter/skins/defaultHD/images/Browser.png" position="0,0" zPosition="-20" size="1920,1080" scale="1" />
-      <widget source="global.CurrentTime" render="Label" position="1280,30" size="600,40" font="Regular; 32" halign="right" foregroundColor="#00ccffff" backgroundColor="black" transparent="1">
-      <convert type="ClockToText">Format:%a, %d.%m.%Y   %H:%M</convert>
-      </widget>
-      <ePixmap pixmap="/usr/lib/enigma2/python/Plugins/Extensions/BMediaCenter/skins/defaultHD/images/MenuIconPicture.png" position="24,124" zPosition="-18" size="1872,836" transparent="1" alphatest="blend" scale="1" />
-      <ePixmap name="mb_bgdockapsettings" position="20,12" zPosition="3" size="80,80" pixmap="/usr/lib/enigma2/python/Plugins/Extensions/BMediaCenter/skins/defaultHD/images/dock_picture.png" transparent="1" alphatest="on" scale="1" />
-      <ePixmap pixmap="/usr/lib/enigma2/python/Plugins/Extensions/BMediaCenter/icons/key_green.png" position="23,1018" size="35,35" alphatest="off" scale="1" />
-      <ePixmap pixmap="/usr/lib/enigma2/python/Plugins/Extensions/BMediaCenter/icons/key_yellow.png" position="323,1018" size="35,35" alphatest="off" scale="1" />
-      <ePixmap pixmap="/usr/lib/enigma2/python/Plugins/Extensions/BMediaCenter/icons/key_blue.png" position="623,1018" size="35,35" alphatest="off" scale="1" />
-      <widget name="key_green" position="70,1000" size="240,70" zPosition="1" valign="center" font="Regular; 27" halign="left" backgroundColor="black" transparent="1" />
-      <widget name="key_yellow" position="370,1000" size="240,70" zPosition="1" valign="center" font="Regular; 27" halign="left" backgroundColor="black" transparent="1" />
-      <eLabel text="Settings" position="670,1000" size="240,70" zPosition="1" valign="center" font="Regular; 27" halign="left" backgroundColor="black" transparent="1" />
-      <widget name="filelist" transparent="1" font="Regular; 32" itemHeight="45" enableWrapAround="1" position="383,235" zPosition="5" size="1160,620" scrollbarMode="showOnDemand" />
-      <widget name="thumbnail" position="1428,140" size="450,300" zPosition="6" alphatest="on" />
-      <ePixmap pixmap="/usr/lib/enigma2/python/Plugins/Extensions/BMediaCenter/skins/defaultHD/images/folder_path.png" position="1005,1003" zPosition="2" size="64,64" transparent="1" alphatest="on" scale="1" />
-      <widget name="currentfavname" zPosition="7" transparent="1" halign="left" position="1413,447" size="480,40" font="Regular;22" foregroundColor="unf0f0f0" />
-      <widget name="currentfolder" zPosition="5" transparent="1" halign="left" position="1080,1021" size="800,40" font="Regular; 30" foregroundColor="white" />
-    </screen>
-    <!-- DMC MC_Pic Setup -->
-  <screen name="MC_PicSetup" position="0,0" size="1920,1080" resolution="1920,1080" title="Settings" flags="wfNoBorder" backgroundColor="black">
-      <eLabel text="Picture Viewer" position="120,25" size="720,50" font="Regular; 36" halign="left" valign="center" foregroundColor="#0050bbff" backgroundColor="black" transparent="1" zPosition="1" />
-      <ePixmap pixmap="/usr/lib/enigma2/python/Plugins/Extensions/BMediaCenter/skins/defaultHD/images/Browser.png" position="0,0" zPosition="-20" size="1920,1080" scale="1" />
-      <widget source="global.CurrentTime" render="Label" position="1280,30" size="600,40" font="Regular; 32" halign="right" foregroundColor="#00ccffff" backgroundColor="black" transparent="1">
-      <convert type="ClockToText">Format:%a, %d.%m.%Y   %H:%M</convert>
-      </widget>
-      <ePixmap pixmap="/usr/lib/enigma2/python/Plugins/Extensions/BMediaCenter/skins/defaultHD/images/MenuIconPicture.png" position="24,124" zPosition="-18" size="1872,836" transparent="1" alphatest="blend" scale="1" />
-      <ePixmap name="mb_bgdockapsettings" position="20,12" zPosition="3" size="80,80" pixmap="/usr/lib/enigma2/python/Plugins/Extensions/BMediaCenter/skins/defaultHD/images/dock_picturesettings.png" transparent="1" alphatest="on" scale="1" />
-      <widget name="config" size="1082,550" position="417,259" itemHeight="45" enableWrapAround="1" zPosition="3" scrollbarMode="showOnDemand" transparent="1" font="Regular; 32" />
-      <widget name="footnote" size="0,0" position="0,0" transparent="1" font="Regular; 32" />
-      <widget name="description" size="0,0" position="0,0" transparent="1" font="Regular; 32" />
-      <ePixmap name="key_green" pixmap="/usr/lib/enigma2/python/Plugins/Extensions/BMediaCenter/icons/key_green.png" position="23,1018" size="35,35" alphatest="off" scale="1" />
-      <widget source="key_green" render="Label" position="70,1000" size="240,70" zPosition="1" valign="center" font="Regular; 27" halign="left" backgroundColor="black" transparent="1" />
-    </screen>
-    <!-- DMC Selectmusic -->
-    <screen name="Selectmusic" position="0,0" size="1920,1080" resolution="1920,1080" title="Settings" flags="wfNoBorder" backgroundColor="black">
-    <eLabel text="Settings" position="120,25" size="720,50" font="Regular; 36" halign="left" valign="center" foregroundColor="#0050bbff" backgroundColor="black" transparent="1" zPosition="1" />
-    <ePixmap pixmap="/usr/lib/enigma2/python/Plugins/Extensions/BMediaCenter/skins/defaultHD/images/Browser.png" position="0,0" zPosition="-20" size="1920,1080" scale="1" />
-    <widget source="global.CurrentTime" render="Label" position="1280,30" size="600,40" font="Regular; 32" halign="right" foregroundColor="#00ccffff" backgroundColor="black" transparent="1">
-    <convert type="ClockToText">Format:%a, %d.%m.%Y   %H:%M</convert>
-    </widget>
-    <ePixmap pixmap="/usr/lib/enigma2/python/Plugins/Extensions/BMediaCenter/skins/defaultHD/images/MenuIconMusic.png" position="24,124" zPosition="-18" size="1872,836" transparent="1" alphatest="blend" scale="1" />
-    <ePixmap name="mb_bgdockapsettings" position="20,12" zPosition="3" size="80,80" pixmap="/usr/lib/enigma2/python/Plugins/Extensions/BMediaCenter/skins/defaultHD/images/dock_apsettings.png" transparent="1" alphatest="on" scale="1" />
-    <widget name="filelist" transparent="1" position="417,259" zPosition="4" size="1082,550" font="Regular; 32" scrollbarMode="showOnDemand" enableWrapAround="1" />
-    <widget name="currentfolder" zPosition="5" transparent="1" halign="left" position="1080,1021" size="800,40" font="Regular; 30" foregroundColor="white" />
-    <ePixmap pixmap="/usr/lib/enigma2/python/Plugins/Extensions/BMediaCenter/skins/defaultHD/images/folder_path.png" position="1005,1003" zPosition="2" size="64,64" transparent="1" alphatest="on" scale="1" />
-  </screen>
-    <!-- DMC VLC Player-Serverlist -->
-  <screen name="MC_VLCServerlist" position="0,0" size="1920,1080" resolution="1920,1080" title="Media Center - VLC Player - Serverlist" flags="wfNoBorder" backgroundColor="black">
-    <eLabel text="VLC Player - Serverlist" position="120,25" size="720,50" font="Regular; 36" halign="left" valign="center" foregroundColor="#0050bbff" backgroundColor="black" transparent="1" zPosition="1" />
-    <ePixmap pixmap="/usr/lib/enigma2/python/Plugins/Extensions/BMediaCenter/skins/defaultHD/images/Browser.png" position="0,0" zPosition="-20" size="1920,1080" scale="1" />
-    <widget source="global.CurrentTime" render="Label" position="1280,30" size="600,40" font="Regular; 32" halign="right" foregroundColor="#00ccffff" backgroundColor="black" transparent="1">
-    <convert type="ClockToText">Format:%a, %d.%m.%Y   %H:%M</convert>
-    </widget>
-    <ePixmap pixmap="/usr/lib/enigma2/python/Plugins/Extensions/BMediaCenter/skins/defaultHD/images/MenuIconVLC.png" position="24,124" zPosition="-18" size="1872,836" transparent="1" alphatest="blend" scale="1" />
-    <ePixmap name="mb_bgdockapsettings" position="20,12" zPosition="3" size="80,80" pixmap="/usr/lib/enigma2/python/Plugins/Extensions/BMediaCenter/skins/defaultHD/images/dock_vlc.png" transparent="1" alphatest="on" scale="1" /> 
-    <widget name="serverlist" transparent="1" position="417,259" zPosition="3" size="1082,550" font="Regular; 32" scrollbarMode="showOnDemand" />
-    <ePixmap pixmap="/usr/lib/enigma2/python/Plugins/Extensions/BMediaCenter/icons/key_red.png" position="23,1018" size="35,35" alphatest="blend" scale="1" />
-    <ePixmap pixmap="/usr/lib/enigma2/python/Plugins/Extensions/BMediaCenter/icons/key_green.png" position="323,1018" size="35,35" alphatest="blend" scale="1" />
-    <ePixmap pixmap="/usr/lib/enigma2/python/Plugins/Extensions/BMediaCenter/icons/key_yellow.png" position="623,1018" size="35,35" alphatest="blend" scale="1" />
-    <ePixmap pixmap="/usr/lib/enigma2/python/Plugins/Extensions/BMediaCenter/icons/key_blue.png" position="923,1018" size="35,35" alphatest="blend" scale="1" />
-    <widget name="key_red" position="70,1000" size="240,70" zPosition="1" valign="center" font="Regular; 27" halign="left" backgroundColor="black" transparent="1" />
-    <widget name="key_green" position="370,1000" size="240,70" zPosition="1" valign="center" font="Regular; 27" halign="left" backgroundColor="black" transparent="1" />
-    <widget name="key_yellow" position="670,1000" size="240,70" zPosition="1" valign="center" font="Regular; 27" halign="left" backgroundColor="black" transparent="1" />
-    <widget name="key_blue" position="970,1000" size="240,70" zPosition="1" valign="center" font="Regular; 27" halign="left" backgroundColor="black" transparent="1" />
-  </screen>
-    <!-- DMC VLC Player-Medialist -->
-  <screen name="MC_VLCMedialist" position="0,0" size="1920,1080" resolution="1920,1080" title="VLC Player - Medialist" flags="wfNoBorder" backgroundColor="black">
-    <eLabel text="VLC Player - Serverlist" position="120,25" size="720,50" font="Regular; 36" halign="left" valign="center" foregroundColor="#0050bbff" backgroundColor="black" transparent="1" zPosition="1" />
-    <ePixmap pixmap="/usr/lib/enigma2/python/Plugins/Extensions/BMediaCenter/skins/defaultHD/images/Browser.png" position="0,0" zPosition="-20" size="1920,1080" scale="1" />
-    <widget source="global.CurrentTime" render="Label" position="1280,30" size="600,40" font="Regular; 32" halign="right" foregroundColor="#00ccffff" backgroundColor="black" transparent="1">
-    <convert type="ClockToText">Format:%a, %d.%m.%Y   %H:%M</convert>
-    </widget>
-    <ePixmap pixmap="/usr/lib/enigma2/python/Plugins/Extensions/BMediaCenter/icons/key_red.png" position="23,1018" size="35,35" alphatest="blend" scale="1" />
-    <ePixmap pixmap="/usr/lib/enigma2/python/Plugins/Extensions/BMediaCenter/icons/key_green.png" position="323,1018" size="35,35" alphatest="blend" scale="1" />
-    <ePixmap pixmap="/usr/lib/enigma2/python/Plugins/Extensions/BMediaCenter/icons/key_yellow.png" position="623,1018" size="35,35" alphatest="blend" scale="1" />
-    <ePixmap pixmap="/usr/lib/enigma2/python/Plugins/Extensions/BMediaCenter/icons/key_blue.png" position="923,1018" size="35,35" alphatest="blend" scale="1" />
-    <widget name="key_red" position="70,1000" size="240,70" zPosition="1" valign="center" font="Regular; 27" halign="left" backgroundColor="black" transparent="1" />
-    <widget name="key_green" position="370,1000" size="240,70" zPosition="1" valign="center" font="Regular; 27" halign="left" backgroundColor="black" transparent="1" />
-    <widget name="key_yellow" position="670,1000" size="240,70" zPosition="1" valign="center" font="Regular; 27" halign="left" backgroundColor="black" transparent="1" />
-    <widget name="key_blue" position="970,1000" size="240,70" zPosition="1" valign="center" font="Regular; 27" halign="left" backgroundColor="black" transparent="1" />
-    <ePixmap pixmap="/usr/lib/enigma2/python/Plugins/Extensions/BMediaCenter/skins/defaultHD/images/MenuIconVLC.png" position="24,124" zPosition="-18" size="1872,836" transparent="1" alphatest="blend" scale="1" />
-    <ePixmap name="mb_bgdockapsettings" position="20,12" zPosition="3" size="80,80" pixmap="/usr/lib/enigma2/python/Plugins/Extensions/BMediaCenter/skins/defaultHD/images/dock_vlc.png" transparent="1" alphatest="on" scale="1" /> 
-    <widget source="session.VideoPicture" render="Pig" position="365,440" size="747,420" zPosition="5" backgroundColor="transparent" transparent="1" />
-    <widget name="filelist" transparent="1" position="467,272" zPosition="3" size="382,154" scrollbarMode="showNever" />
-    <widget name="currentdir" zPosition="6" transparent="1" halign="left" position="1471,705" size="400,250" font="Regular;28" foregroundColor="grey" />
-    <widget name="currentmedia" zPosition="5" transparent="1" halign="center" valign="center" position="1120,439" size="440,420" font="Regular;28" foregroundColor="grey" />
-    <widget name="filterstatus" zPosition="5" transparent="1" halign="left" position="87,221" size="220,50" font="Regular; 28" foregroundColor="grey" />
-    <widget name="currentserver" zPosition="5" transparent="1" halign="left" position="88,286" size="220,50" font="Regular; 28" foregroundColor="grey" />
-    <widget name="listlabel" position="753,221" size="417,40" font="Regular; 28" halign="center" transparent="1" />
-    <widget name="playlist" transparent="1" position="1066,270" zPosition="3" size="382,153" scrollbarMode="showOnDemand" />
-  </screen>
-    <!-- DMC VLC Player-Favorite Folders -->
-  <screen name="MC_VLCFavoriteFolders" position="0,0" size="1920,1080" resolution="1920,1080" title="Media Center - VLC Favorites" flags="wfNoBorder" backgroundColor="black">
-    <eLabel text="VLC Favorites" position="120,25" size="720,50" font="Regular; 36" halign="left" valign="center" foregroundColor="#0050bbff" backgroundColor="black" transparent="1" zPosition="1" />
-    <ePixmap pixmap="/usr/lib/enigma2/python/Plugins/Extensions/BMediaCenter/skins/defaultHD/images/Browser.png" position="0,0" zPosition="-20" size="1920,1080" scale="1" />
-    <widget source="global.CurrentTime" render="Label" position="1280,30" size="600,40" font="Regular; 32" halign="right" foregroundColor="#00ccffff" backgroundColor="black" transparent="1">
-    <convert type="ClockToText">Format:%a, %d.%m.%Y   %H:%M</convert>
-    </widget>
-    <ePixmap pixmap="/usr/lib/enigma2/python/Plugins/Extensions/BMediaCenter/icons/key_red.png" position="23,1018" size="35,35" alphatest="blend" scale="1" />
-    <ePixmap pixmap="/usr/lib/enigma2/python/Plugins/Extensions/BMediaCenter/icons/key_green.png" position="323,1018" size="35,35" alphatest="blend" scale="1" />
-    <ePixmap pixmap="/usr/lib/enigma2/python/Plugins/Extensions/BMediaCenter/icons/key_yellow.png" position="623,1018" size="35,35" alphatest="blend" scale="1" />
-    <ePixmap pixmap="/usr/lib/enigma2/python/Plugins/Extensions/BMediaCenter/icons/key_blue.png" position="923,1018" size="35,35" alphatest="blend" scale="1" />
-    <widget name="key_red" position="70,1000" size="240,70" zPosition="1" valign="center" font="Regular; 27" halign="left" backgroundColor="black" transparent="1" />
-    <widget name="key_green" position="370,1000" size="240,70" zPosition="1" valign="center" font="Regular; 27" halign="left" backgroundColor="black" transparent="1" />
-    <widget name="key_yellow" position="670,1000" size="240,70" zPosition="1" valign="center" font="Regular; 27" halign="left" backgroundColor="black" transparent="1" />
-    <widget name="key_blue" position="970,1000" size="240,70" zPosition="1" valign="center" font="Regular; 27" halign="left" backgroundColor="black" transparent="1" />
-    <ePixmap pixmap="/usr/lib/enigma2/python/Plugins/Extensions/BMediaCenter/skins/defaultHD/images/MenuIconVLC.png" position="24,124" zPosition="-18" size="1872,836" transparent="1" alphatest="blend" scale="1" />
-    <ePixmap name="mb_bgdockapsettings" position="20,12" zPosition="3" size="80,80" pixmap="/usr/lib/enigma2/python/Plugins/Extensions/BMediaCenter/skins/defaultHD/images/dock_vlc.png" transparent="1" alphatest="on" scale="1" /> 
-    <widget source="favoritelist" render="Listbox" zPosition="3" transparent="1" font="Regular;32" position="511,273" size="892,551" scrollbarMode="showOnDemand" foregroundColorSelected="white">
-    <convert type="StringList" />
-    </widget>
-  </screen>
+	<!-- BMediaCenter for FHD, scaled by enigma2 for HD and WQHD. -->
+	<!-- Based on the skin by stein17, original by Bonkel (HDMU). You can change the skin as long as the authors are not deleted. -->
+	<screen name="DMC_MainMenu" position="0,0" size="1920,1080" resolution="1920,1080" title="Media Center" flags="wfNoBorder" backgroundColor="#00000000">
+		<ePixmap pixmap="/usr/lib/enigma2/python/Plugins/Extensions/BMediaCenter/skins/defaultHD/images/Browser.png" position="0,0" size="1920,1080" zPosition="-20" alphatest="blend" scale="1" />
+		<eLabel text="BMedia Center" position="120,20" size="720,60" font="Regular;36" valign="center" foregroundColor="#0050bbff" backgroundColor="#00000000" transparent="1" zPosition="1" />
+		<widget source="global.CurrentTime" render="Label" position="1280,26" size="600,48" zPosition="6" transparent="1" font="Regular;32" foregroundColor="#00ccffff" backgroundColor="#00000000" halign="right">
+			<convert type="ClockToText">Format:%a, %d.%m.%Y   %H:%M</convert>
+		</widget>
+		<ePixmap pixmap="/usr/lib/enigma2/python/Plugins/Extensions/BMediaCenter/plugin.png" position="10,28" size="100,40" zPosition="3" alphatest="blend" scale="1" />
+		<ePixmap pixmap="/usr/lib/enigma2/python/Plugins/Extensions/BMediaCenter/icons/left.png" position="700,1021" size="32,32" zPosition="3" alphatest="blend" scale="1" />
+		<ePixmap pixmap="/usr/lib/enigma2/python/Plugins/Extensions/BMediaCenter/icons/right.png" position="1188,1021" size="32,32" zPosition="3" alphatest="blend" scale="1" />
+		<ePixmap pixmap="/usr/lib/enigma2/python/Plugins/Extensions/BMediaCenter/icons/key_ok.png" position="1800,1018" size="60,34" zPosition="3" alphatest="blend" scale="1" />
+		<widget name="left" position="620,1005" size="64,64" pixmap="/usr/lib/enigma2/python/Plugins/Extensions/BMediaCenter/skins/defaultHD/images/MenuIconSettingssw.png" zPosition="2" alphatest="blend" scale="1" />
+		<widget name="middle" position="24,124" size="1872,836" pixmap="/usr/lib/enigma2/python/Plugins/Extensions/BMediaCenter/skins/defaultHD/images/MenuIconMusic.png" zPosition="2" alphatest="blend" scale="1" />
+		<widget name="right" position="1236,1005" size="64,64" pixmap="/usr/lib/enigma2/python/Plugins/Extensions/BMediaCenter/skins/defaultHD/images/MenuIconVideosw.png" zPosition="2" alphatest="blend" scale="1" />
+		<widget name="text" position="742,997" size="436,80" font="Regular;46" foregroundColor="#00ffffff" backgroundColor="#00000000" zPosition="6" transparent="1" halign="center" valign="center" />
+	</screen>
+	<screen name="MC_AudioPlayer" position="0,0" size="1920,1080" resolution="1920,1080" title="Media Center" flags="wfNoBorder" backgroundColor="#00000000">
+		<ePixmap pixmap="/usr/lib/enigma2/python/Plugins/Extensions/BMediaCenter/skins/defaultHD/images/Browser.png" position="0,0" size="1920,1080" zPosition="-20" alphatest="blend" scale="1" />
+		<widget source="header" render="Label" position="120,20" size="700,60" font="Regular;36" foregroundColor="#0050bbff" backgroundColor="#00000000" zPosition="6" transparent="1" valign="center" />
+		<widget source="global.CurrentTime" render="Label" position="1280,26" size="600,48" zPosition="6" transparent="1" font="Regular;32" foregroundColor="#00ccffff" backgroundColor="#00000000" halign="right">
+			<convert type="ClockToText">Format:%a, %d.%m.%Y   %H:%M</convert>
+		</widget>
+		<ePixmap pixmap="/usr/lib/enigma2/python/Plugins/Extensions/BMediaCenter/skins/defaultHD/images/MenuIconMusic.png" position="24,124" size="1872,836" zPosition="-18" alphatest="blend" scale="1" />
+		<ePixmap pixmap="/usr/lib/enigma2/python/Plugins/Extensions/BMediaCenter/skins/defaultHD/images/dock_ap.png" position="20,12" size="80,80" zPosition="3" alphatest="blend" scale="1" />
+		<widget source="key_red" render="Pixmap" position="23,1018" size="35,35" zPosition="6" transparent="1" pixmap="/usr/lib/enigma2/python/Plugins/Extensions/BMediaCenter/icons/key_red.png" alphatest="blend" scale="1">
+			<convert type="ConditionalShowHide" />
+		</widget>
+		<widget source="key_red" render="Label" position="70,1000" size="265,70" font="Regular;27" foregroundColor="#00ffffff" backgroundColor="#00000000" zPosition="6" transparent="1" valign="center" />
+		<widget source="key_green" render="Pixmap" position="338,1018" size="35,35" zPosition="6" transparent="1" pixmap="/usr/lib/enigma2/python/Plugins/Extensions/BMediaCenter/icons/key_green.png" alphatest="blend" scale="1">
+			<convert type="ConditionalShowHide" />
+		</widget>
+		<widget source="key_green" render="Label" position="385,1000" size="265,70" font="Regular;27" foregroundColor="#00ffffff" backgroundColor="#00000000" zPosition="6" transparent="1" valign="center" />
+		<widget source="key_yellow" render="Pixmap" position="653,1018" size="35,35" zPosition="6" transparent="1" pixmap="/usr/lib/enigma2/python/Plugins/Extensions/BMediaCenter/icons/key_yellow.png" alphatest="blend" scale="1">
+			<convert type="ConditionalShowHide" />
+		</widget>
+		<widget source="key_yellow" render="Label" position="700,1000" size="265,70" font="Regular;27" foregroundColor="#00ffffff" backgroundColor="#00000000" zPosition="6" transparent="1" valign="center" />
+		<widget source="key_blue" render="Pixmap" position="968,1018" size="35,35" zPosition="6" transparent="1" pixmap="/usr/lib/enigma2/python/Plugins/Extensions/BMediaCenter/icons/key_blue.png" alphatest="blend" scale="1">
+			<convert type="ConditionalShowHide" />
+		</widget>
+		<widget source="key_blue" render="Label" position="1015,1000" size="265,70" font="Regular;27" foregroundColor="#00ffffff" backgroundColor="#00000000" zPosition="6" transparent="1" valign="center" />
+		<ePixmap pixmap="/usr/lib/enigma2/python/Plugins/Extensions/BMediaCenter/icons/key_info.png" position="1300,1018" size="60,34" zPosition="3" alphatest="blend" scale="1" />
+		<widget source="key_info" render="Label" position="1372,1000" size="200,70" font="Regular;27" foregroundColor="#00ffffff" backgroundColor="#00000000" zPosition="6" transparent="1" valign="center" />
+		<ePixmap pixmap="/usr/lib/enigma2/python/Plugins/Extensions/BMediaCenter/icons/key_menu.png" position="1600,1018" size="60,34" zPosition="3" alphatest="blend" scale="1" />
+		<widget source="key_menu" render="Label" position="1672,1000" size="240,70" font="Regular;27" foregroundColor="#00ffffff" backgroundColor="#00000000" zPosition="6" transparent="1" valign="center" />
+		<ePixmap pixmap="/usr/lib/enigma2/python/Plugins/Extensions/BMediaCenter/skins/defaultHD/images/folder_path.png" position="181,140" size="56,56" zPosition="3" alphatest="blend" scale="1" />
+		<widget name="currentfolder" position="251,140" size="1300,56" font="Regular;28" foregroundColor="#00ffffff" backgroundColor="#00000000" zPosition="6" transparent="1" valign="center" noWrap="1" />
+		<widget name="filelist" position="180,220" size="800,630" font="Regular;30" zPosition="6" scrollbarMode="showOnDemand" enableWrapAround="1" itemHeight="45" transparent="1" />
+		<widget name="fileinfo" position="1000,222" size="550,310" font="Regular;28" foregroundColor="#00ffffff" backgroundColor="#00000000" zPosition="6" transparent="1" />
+		<widget name="elapsed" position="1000,570" size="150,40" zPosition="6" transparent="1" font="Regular;28" foregroundColor="#00ffffff" backgroundColor="#00000000" />
+		<widget name="remaining" position="1399,570" size="150,40" zPosition="6" transparent="1" font="Regular;28" foregroundColor="#00ffffff" backgroundColor="#00000000" halign="right" />
+		<widget name="progress" position="1000,551" size="550,9" zPosition="6" transparent="1" foregroundColor="#0050bbff" />
+		<eLabel position="1000,555" size="550,1" backgroundColor="#0050bbff" zPosition="5" />
+		<widget name="play" pixmaps="/usr/lib/enigma2/python/Plugins/Extensions/BMediaCenter/icons/stop_enabled.png,/usr/lib/enigma2/python/Plugins/Extensions/BMediaCenter/icons/play_enabled.png,/usr/lib/enigma2/python/Plugins/Extensions/BMediaCenter/icons/pause_enabled.png" position="1259,572" size="32,32" zPosition="6" alphatest="blend" />
+		<widget name="coverArt" position="1000,630" size="550,236" pixmap="/usr/lib/enigma2/python/Plugins/Extensions/BMediaCenter/skins/defaultHD/images/no_cover.png" zPosition="6" alphatest="blend" scale="1" />
+		<widget name="screensaver" position="0,0" size="1920,1080" zPosition="20" alphatest="off" />
+	</screen>
+	<screen name="MC_AudioPlaylist" position="0,0" size="1920,1080" resolution="1920,1080" title="Media Center" flags="wfNoBorder" backgroundColor="#00000000">
+		<ePixmap pixmap="/usr/lib/enigma2/python/Plugins/Extensions/BMediaCenter/skins/defaultHD/images/Browser.png" position="0,0" size="1920,1080" zPosition="-20" alphatest="blend" scale="1" />
+		<widget source="header" render="Label" position="120,20" size="700,60" font="Regular;36" foregroundColor="#0050bbff" backgroundColor="#00000000" zPosition="6" transparent="1" valign="center" />
+		<widget source="global.CurrentTime" render="Label" position="1280,26" size="600,48" zPosition="6" transparent="1" font="Regular;32" foregroundColor="#00ccffff" backgroundColor="#00000000" halign="right">
+			<convert type="ClockToText">Format:%a, %d.%m.%Y   %H:%M</convert>
+		</widget>
+		<ePixmap pixmap="/usr/lib/enigma2/python/Plugins/Extensions/BMediaCenter/skins/defaultHD/images/MenuIconMusic.png" position="24,124" size="1872,836" zPosition="-18" alphatest="blend" scale="1" />
+		<ePixmap pixmap="/usr/lib/enigma2/python/Plugins/Extensions/BMediaCenter/skins/defaultHD/images/dock_applaylist.png" position="20,12" size="80,80" zPosition="3" alphatest="blend" scale="1" />
+		<widget source="key_red" render="Pixmap" position="23,1018" size="35,35" zPosition="6" transparent="1" pixmap="/usr/lib/enigma2/python/Plugins/Extensions/BMediaCenter/icons/key_red.png" alphatest="blend" scale="1">
+			<convert type="ConditionalShowHide" />
+		</widget>
+		<widget source="key_red" render="Label" position="70,1000" size="265,70" font="Regular;27" foregroundColor="#00ffffff" backgroundColor="#00000000" zPosition="6" transparent="1" valign="center" />
+		<widget source="key_green" render="Pixmap" position="338,1018" size="35,35" zPosition="6" transparent="1" pixmap="/usr/lib/enigma2/python/Plugins/Extensions/BMediaCenter/icons/key_green.png" alphatest="blend" scale="1">
+			<convert type="ConditionalShowHide" />
+		</widget>
+		<widget source="key_green" render="Label" position="385,1000" size="265,70" font="Regular;27" foregroundColor="#00ffffff" backgroundColor="#00000000" zPosition="6" transparent="1" valign="center" />
+		<widget source="key_yellow" render="Pixmap" position="653,1018" size="35,35" zPosition="6" transparent="1" pixmap="/usr/lib/enigma2/python/Plugins/Extensions/BMediaCenter/icons/key_yellow.png" alphatest="blend" scale="1">
+			<convert type="ConditionalShowHide" />
+		</widget>
+		<widget source="key_yellow" render="Label" position="700,1000" size="265,70" font="Regular;27" foregroundColor="#00ffffff" backgroundColor="#00000000" zPosition="6" transparent="1" valign="center" />
+		<widget source="key_blue" render="Pixmap" position="968,1018" size="35,35" zPosition="6" transparent="1" pixmap="/usr/lib/enigma2/python/Plugins/Extensions/BMediaCenter/icons/key_blue.png" alphatest="blend" scale="1">
+			<convert type="ConditionalShowHide" />
+		</widget>
+		<widget source="key_blue" render="Label" position="1015,1000" size="265,70" font="Regular;27" foregroundColor="#00ffffff" backgroundColor="#00000000" zPosition="6" transparent="1" valign="center" />
+		<ePixmap pixmap="/usr/lib/enigma2/python/Plugins/Extensions/BMediaCenter/icons/key_info.png" position="1300,1018" size="60,34" zPosition="3" alphatest="blend" scale="1" />
+		<widget source="key_info" render="Label" position="1372,1000" size="200,70" font="Regular;27" foregroundColor="#00ffffff" backgroundColor="#00000000" zPosition="6" transparent="1" valign="center" />
+		<ePixmap pixmap="/usr/lib/enigma2/python/Plugins/Extensions/BMediaCenter/icons/key_menu.png" position="1600,1018" size="60,34" zPosition="3" alphatest="blend" scale="1" />
+		<widget source="key_menu" render="Label" position="1672,1000" size="240,70" font="Regular;27" foregroundColor="#00ffffff" backgroundColor="#00000000" zPosition="6" transparent="1" valign="center" />
+		<ePixmap pixmap="/usr/lib/enigma2/python/Plugins/Extensions/BMediaCenter/skins/defaultHD/images/folder_path.png" position="181,140" size="56,56" zPosition="3" alphatest="blend" scale="1" />
+		<widget name="currentfolder" position="251,140" size="1300,56" font="Regular;28" foregroundColor="#00ffffff" backgroundColor="#00000000" zPosition="6" transparent="1" valign="center" noWrap="1" />
+		<widget name="playlist" position="180,220" size="800,630" font="Regular;30" zPosition="6" scrollbarMode="showOnDemand" enableWrapAround="1" itemHeight="45" transparent="1" />
+		<widget name="fileinfo" position="1000,222" size="550,310" font="Regular;28" foregroundColor="#00ffffff" backgroundColor="#00000000" zPosition="6" transparent="1" />
+		<widget name="elapsed" position="1000,570" size="150,40" zPosition="6" transparent="1" font="Regular;28" foregroundColor="#00ffffff" backgroundColor="#00000000" />
+		<widget name="remaining" position="1399,570" size="150,40" zPosition="6" transparent="1" font="Regular;28" foregroundColor="#00ffffff" backgroundColor="#00000000" halign="right" />
+		<widget name="progress" position="1000,551" size="550,9" zPosition="6" transparent="1" foregroundColor="#0050bbff" />
+		<eLabel position="1000,555" size="550,1" backgroundColor="#0050bbff" zPosition="5" />
+		<widget name="play" pixmaps="/usr/lib/enigma2/python/Plugins/Extensions/BMediaCenter/icons/stop_enabled.png,/usr/lib/enigma2/python/Plugins/Extensions/BMediaCenter/icons/play_enabled.png,/usr/lib/enigma2/python/Plugins/Extensions/BMediaCenter/icons/pause_enabled.png" position="1259,572" size="32,32" zPosition="6" alphatest="blend" />
+		<widget name="coverArt" position="1000,630" size="550,236" pixmap="/usr/lib/enigma2/python/Plugins/Extensions/BMediaCenter/skins/defaultHD/images/no_cover.png" zPosition="6" alphatest="blend" scale="1" />
+		<widget name="screensaver" position="0,0" size="1920,1080" zPosition="20" alphatest="off" />
+	</screen>
+	<screen name="MC_WebRadio" position="0,0" size="1920,1080" resolution="1920,1080" title="Media Center" flags="wfNoBorder" backgroundColor="#00000000">
+		<ePixmap pixmap="/usr/lib/enigma2/python/Plugins/Extensions/BMediaCenter/skins/defaultHD/images/Browser.png" position="0,0" size="1920,1080" zPosition="-20" alphatest="blend" scale="1" />
+		<widget source="header" render="Label" position="120,20" size="700,60" font="Regular;36" foregroundColor="#0050bbff" backgroundColor="#00000000" zPosition="6" transparent="1" valign="center" />
+		<widget source="global.CurrentTime" render="Label" position="1280,26" size="600,48" zPosition="6" transparent="1" font="Regular;32" foregroundColor="#00ccffff" backgroundColor="#00000000" halign="right">
+			<convert type="ClockToText">Format:%a, %d.%m.%Y   %H:%M</convert>
+		</widget>
+		<ePixmap pixmap="/usr/lib/enigma2/python/Plugins/Extensions/BMediaCenter/skins/defaultHD/images/MenuIconRadio.png" position="24,124" size="1872,836" zPosition="-18" alphatest="blend" scale="1" />
+		<ePixmap pixmap="/usr/lib/enigma2/python/Plugins/Extensions/BMediaCenter/skins/defaultHD/images/dock_webradio.png" position="20,12" size="80,80" zPosition="3" alphatest="blend" scale="1" />
+		<widget source="key_red" render="Pixmap" position="23,1018" size="35,35" zPosition="6" transparent="1" pixmap="/usr/lib/enigma2/python/Plugins/Extensions/BMediaCenter/icons/key_red.png" alphatest="blend" scale="1">
+			<convert type="ConditionalShowHide" />
+		</widget>
+		<widget source="key_red" render="Label" position="70,1000" size="265,70" font="Regular;27" foregroundColor="#00ffffff" backgroundColor="#00000000" zPosition="6" transparent="1" valign="center" />
+		<widget source="key_green" render="Pixmap" position="338,1018" size="35,35" zPosition="6" transparent="1" pixmap="/usr/lib/enigma2/python/Plugins/Extensions/BMediaCenter/icons/key_green.png" alphatest="blend" scale="1">
+			<convert type="ConditionalShowHide" />
+		</widget>
+		<widget source="key_green" render="Label" position="385,1000" size="265,70" font="Regular;27" foregroundColor="#00ffffff" backgroundColor="#00000000" zPosition="6" transparent="1" valign="center" />
+		<widget source="key_blue" render="Pixmap" position="653,1018" size="35,35" zPosition="6" transparent="1" pixmap="/usr/lib/enigma2/python/Plugins/Extensions/BMediaCenter/icons/key_blue.png" alphatest="blend" scale="1">
+			<convert type="ConditionalShowHide" />
+		</widget>
+		<widget source="key_blue" render="Label" position="700,1000" size="265,70" font="Regular;27" foregroundColor="#00ffffff" backgroundColor="#00000000" zPosition="6" transparent="1" valign="center" />
+		<ePixmap pixmap="/usr/lib/enigma2/python/Plugins/Extensions/BMediaCenter/icons/key_info.png" position="1300,1018" size="60,34" zPosition="3" alphatest="blend" scale="1" />
+		<widget source="key_info" render="Label" position="1372,1000" size="200,70" font="Regular;27" foregroundColor="#00ffffff" backgroundColor="#00000000" zPosition="6" transparent="1" valign="center" />
+		<ePixmap pixmap="/usr/lib/enigma2/python/Plugins/Extensions/BMediaCenter/icons/key_menu.png" position="1600,1018" size="60,34" zPosition="3" alphatest="blend" scale="1" />
+		<widget source="key_menu" render="Label" position="1672,1000" size="240,70" font="Regular;27" foregroundColor="#00ffffff" backgroundColor="#00000000" zPosition="6" transparent="1" valign="center" />
+		<ePixmap pixmap="/usr/lib/enigma2/python/Plugins/Extensions/BMediaCenter/skins/defaultHD/images/folder_path.png" position="371,140" size="56,56" zPosition="3" alphatest="blend" scale="1" />
+		<widget name="currentfolder" position="441,140" size="1100,56" font="Regular;28" foregroundColor="#00ffffff" backgroundColor="#00000000" zPosition="6" transparent="1" valign="center" noWrap="1" />
+		<widget name="filelist" position="370,220" size="610,630" font="Regular;30" zPosition="6" scrollbarMode="showOnDemand" enableWrapAround="1" itemHeight="45" transparent="1" />
+		<widget name="fileinfo" position="1000,222" size="550,270" font="Regular;28" foregroundColor="#00ffffff" backgroundColor="#00000000" zPosition="6" transparent="1" />
+		<widget name="play" pixmaps="/usr/lib/enigma2/python/Plugins/Extensions/BMediaCenter/icons/stop_enabled.png,/usr/lib/enigma2/python/Plugins/Extensions/BMediaCenter/icons/play_enabled.png,/usr/lib/enigma2/python/Plugins/Extensions/BMediaCenter/icons/pause_enabled.png" position="1000,512" size="32,32" zPosition="6" alphatest="blend" />
+		<widget name="coverArt" position="1000,570" size="550,296" pixmap="/usr/lib/enigma2/python/Plugins/Extensions/BMediaCenter/skins/defaultHD/images/no_cover.png" zPosition="6" alphatest="blend" scale="1" />
+		<widget name="screensaver" position="0,0" size="1920,1080" zPosition="20" alphatest="off" />
+	</screen>
+	<screen name="MC_Lyrics" position="0,0" size="1920,1080" resolution="1920,1080" title="Media Center" flags="wfNoBorder" backgroundColor="#00000000">
+		<ePixmap pixmap="/usr/lib/enigma2/python/Plugins/Extensions/BMediaCenter/skins/defaultHD/images/Browser.png" position="0,0" size="1920,1080" zPosition="-20" alphatest="blend" scale="1" />
+		<widget source="header" render="Label" position="120,20" size="700,60" font="Regular;36" foregroundColor="#0050bbff" backgroundColor="#00000000" zPosition="6" transparent="1" valign="center" />
+		<widget source="global.CurrentTime" render="Label" position="1280,26" size="600,48" zPosition="6" transparent="1" font="Regular;32" foregroundColor="#00ccffff" backgroundColor="#00000000" halign="right">
+			<convert type="ClockToText">Format:%a, %d.%m.%Y   %H:%M</convert>
+		</widget>
+		<ePixmap pixmap="/usr/lib/enigma2/python/Plugins/Extensions/BMediaCenter/skins/defaultHD/images/MenuIconMusic.png" position="24,124" size="1872,836" zPosition="-18" alphatest="blend" scale="1" />
+		<ePixmap pixmap="/usr/lib/enigma2/python/Plugins/Extensions/BMediaCenter/skins/defaultHD/images/dock_aplyric.png" position="20,12" size="80,80" zPosition="3" alphatest="blend" scale="1" />
+		<widget name="headertext" position="200,215" size="1330,44" font="Regular;32" foregroundColor="#00ffe875" backgroundColor="#00000000" zPosition="6" transparent="1" halign="center" noWrap="1" />
+		<widget name="resulttext" position="200,830" size="1330,38" font="Regular;26" foregroundColor="#00b0b0b0" backgroundColor="#00000000" zPosition="6" transparent="1" halign="center" noWrap="1" />
+		<widget name="lyric_text" position="200,275" size="1330,545" font="Regular;34" foregroundColor="#00ffffff" backgroundColor="#00000000" zPosition="6" transparent="1" />
+		<widget name="coverArt" position="1576,350" size="310,320" pixmap="/usr/lib/enigma2/python/Plugins/Extensions/BMediaCenter/skins/defaultHD/images/no_cover.png" zPosition="6" alphatest="blend" scale="1" />
+		<widget name="line0" position="200,275" size="1330,58" font="Regular;32" foregroundColor="#00b0b0b0" backgroundColor="#00000000" zPosition="6" transparent="1" halign="center" valign="center" noWrap="1" />
+		<widget name="line1" position="200,335" size="1330,58" font="Regular;32" foregroundColor="#00b0b0b0" backgroundColor="#00000000" zPosition="6" transparent="1" halign="center" valign="center" noWrap="1" />
+		<widget name="line2" position="200,395" size="1330,58" font="Regular;32" foregroundColor="#00ffffff" backgroundColor="#00000000" zPosition="6" transparent="1" halign="center" valign="center" noWrap="1" />
+		<widget name="line3" position="200,455" size="1330,58" font="Regular;32" foregroundColor="#00ffffff" backgroundColor="#00000000" zPosition="6" transparent="1" halign="center" valign="center" noWrap="1" />
+		<widget name="line4" position="200,515" size="1330,58" font="Regular;40" foregroundColor="#00ffe875" backgroundColor="#00000000" zPosition="6" transparent="1" halign="center" valign="center" noWrap="1" />
+		<widget name="line5" position="200,575" size="1330,58" font="Regular;32" foregroundColor="#00ffffff" backgroundColor="#00000000" zPosition="6" transparent="1" halign="center" valign="center" noWrap="1" />
+		<widget name="line6" position="200,635" size="1330,58" font="Regular;32" foregroundColor="#00ffffff" backgroundColor="#00000000" zPosition="6" transparent="1" halign="center" valign="center" noWrap="1" />
+		<widget name="line7" position="200,695" size="1330,58" font="Regular;32" foregroundColor="#00b0b0b0" backgroundColor="#00000000" zPosition="6" transparent="1" halign="center" valign="center" noWrap="1" />
+		<widget name="line8" position="200,755" size="1330,58" font="Regular;32" foregroundColor="#00b0b0b0" backgroundColor="#00000000" zPosition="6" transparent="1" halign="center" valign="center" noWrap="1" />
+	</screen>
+	<screen name="MC_VideoPlayer" position="0,0" size="1920,1080" resolution="1920,1080" title="Media Center" flags="wfNoBorder" backgroundColor="#00000000">
+		<ePixmap pixmap="/usr/lib/enigma2/python/Plugins/Extensions/BMediaCenter/skins/defaultHD/images/Browser.png" position="0,0" size="1920,1080" zPosition="-20" alphatest="blend" scale="1" />
+		<widget source="header" render="Label" position="120,20" size="700,60" font="Regular;36" foregroundColor="#0050bbff" backgroundColor="#00000000" zPosition="6" transparent="1" valign="center" />
+		<widget source="global.CurrentTime" render="Label" position="1280,26" size="600,48" zPosition="6" transparent="1" font="Regular;32" foregroundColor="#00ccffff" backgroundColor="#00000000" halign="right">
+			<convert type="ClockToText">Format:%a, %d.%m.%Y   %H:%M</convert>
+		</widget>
+		<ePixmap pixmap="/usr/lib/enigma2/python/Plugins/Extensions/BMediaCenter/skins/defaultHD/images/dock_video.png" position="20,12" size="80,80" zPosition="3" alphatest="blend" scale="1" />
+		<widget source="key_red" render="Pixmap" position="23,1018" size="35,35" zPosition="6" transparent="1" pixmap="/usr/lib/enigma2/python/Plugins/Extensions/BMediaCenter/icons/key_red.png" alphatest="blend" scale="1">
+			<convert type="ConditionalShowHide" />
+		</widget>
+		<widget source="key_red" render="Label" position="70,1000" size="265,70" font="Regular;27" foregroundColor="#00ffffff" backgroundColor="#00000000" zPosition="6" transparent="1" valign="center" />
+		<widget source="key_green" render="Pixmap" position="338,1018" size="35,35" zPosition="6" transparent="1" pixmap="/usr/lib/enigma2/python/Plugins/Extensions/BMediaCenter/icons/key_green.png" alphatest="blend" scale="1">
+			<convert type="ConditionalShowHide" />
+		</widget>
+		<widget source="key_green" render="Label" position="385,1000" size="265,70" font="Regular;27" foregroundColor="#00ffffff" backgroundColor="#00000000" zPosition="6" transparent="1" valign="center" />
+		<widget source="key_yellow" render="Pixmap" position="653,1018" size="35,35" zPosition="6" transparent="1" pixmap="/usr/lib/enigma2/python/Plugins/Extensions/BMediaCenter/icons/key_yellow.png" alphatest="blend" scale="1">
+			<convert type="ConditionalShowHide" />
+		</widget>
+		<widget source="key_yellow" render="Label" position="700,1000" size="265,70" font="Regular;27" foregroundColor="#00ffffff" backgroundColor="#00000000" zPosition="6" transparent="1" valign="center" />
+		<widget source="key_blue" render="Pixmap" position="968,1018" size="35,35" zPosition="6" transparent="1" pixmap="/usr/lib/enigma2/python/Plugins/Extensions/BMediaCenter/icons/key_blue.png" alphatest="blend" scale="1">
+			<convert type="ConditionalShowHide" />
+		</widget>
+		<widget source="key_blue" render="Label" position="1015,1000" size="265,70" font="Regular;27" foregroundColor="#00ffffff" backgroundColor="#00000000" zPosition="6" transparent="1" valign="center" />
+		<ePixmap pixmap="/usr/lib/enigma2/python/Plugins/Extensions/BMediaCenter/icons/key_menu.png" position="1600,1018" size="60,34" zPosition="3" alphatest="blend" scale="1" />
+		<widget source="key_menu" render="Label" position="1672,1000" size="240,70" font="Regular;27" foregroundColor="#00ffffff" backgroundColor="#00000000" zPosition="6" transparent="1" valign="center" />
+		<ePixmap pixmap="/usr/lib/enigma2/python/Plugins/Extensions/BMediaCenter/skins/defaultHD/images/MenuIconVideo.png" position="20,120" size="1880,844" zPosition="-18" alphatest="blend" scale="1" />
+		<ePixmap pixmap="/usr/lib/enigma2/python/Plugins/Extensions/BMediaCenter/skins/defaultHD/images/folder_path.png" position="440,18" size="56,56" zPosition="3" alphatest="blend" scale="1" />
+		<widget name="currentfolder" position="510,18" size="760,56" font="Regular;28" foregroundColor="#00ffffff" backgroundColor="#00000000" zPosition="6" transparent="1" valign="center" noWrap="1" />
+		<widget name="filelist" position="40,140" size="1160,720" font="Regular;30" zPosition="6" scrollbarMode="showOnDemand" enableWrapAround="1" itemHeight="45" transparent="1" />
+		<widget source="Service" render="RunningText" options="movetype=running,startpoint=0,direction=left,steptime=40,repeat=5,startdelay=900,always=0" position="50,870" size="1140,38" font="Regular;28" foregroundColor="#00ffffff" backgroundColor="#00000000" transparent="1" zPosition="6">
+			<convert type="MovieInfo">ShortDescription</convert>
+		</widget>
+		<widget name="resume" position="50,912" size="1140,38" font="Regular;28" foregroundColor="#00ffe875" backgroundColor="#00000000" zPosition="6" transparent="1" />
+		<widget source="Service" render="Label" position="1230,140" size="640,40" zPosition="6" transparent="1" font="Regular;28" foregroundColor="#0050bbff" backgroundColor="#00000000">
+			<convert type="MovieInfo">RecordServiceName</convert>
+		</widget>
+		<widget source="Service" render="RunningText" options="movetype=running,startpoint=0,direction=left,steptime=40,repeat=5,startdelay=900,always=0" position="1230,184" size="640,42" font="Regular;32" foregroundColor="#00ffffff" backgroundColor="#00000000" transparent="1" zPosition="6">
+			<convert type="EventName">Name</convert>
+		</widget>
+		<widget name="cover" position="1230,240" size="300,420" pixmap="/usr/lib/enigma2/python/Plugins/Extensions/BMediaCenter/skins/defaultHD/images/no_cover.png" zPosition="6" alphatest="blend" scale="1" />
+		<widget source="Service" render="Picon" position="1560,250" size="300,180" zPosition="6" transparent="1" alphatest="blend" scale="1">
+			<convert type="MovieInfo">RecordServiceRef</convert>
+		</widget>
+		<widget source="Service" render="Label" position="1560,460" size="300,40" zPosition="6" transparent="1" font="Regular;28" foregroundColor="#00ffffff" backgroundColor="#00000000">
+			<convert type="ServiceTime">Duration</convert>
+			<convert type="ClockToText">InMinutes</convert>
+		</widget>
+		<widget source="Service" render="Label" position="1560,505" size="300,40" zPosition="6" transparent="1" font="Regular;28" foregroundColor="#00ffffff" backgroundColor="#00000000">
+			<convert type="MovieInfo">FileSize</convert>
+		</widget>
+		<widget source="Service" render="RunningText" options="movetype=running,startdelay=6000,steptime=60,direction=top,startpoint=0,wrap=1,always=0,repeat=2,oneshot=1" position="1230,680" size="640,270" font="Regular;28" foregroundColor="#00ffffff" backgroundColor="#00000000" transparent="1" valign="top" zPosition="6">
+			<convert type="EventName">ExtendedDescription</convert>
+		</widget>
+	</screen>
+	<screen name="MC_VideoInfo" position="0,0" size="1920,1080" resolution="1920,1080" title="Media Center" flags="wfNoBorder" backgroundColor="#00000000">
+		<ePixmap pixmap="/usr/lib/enigma2/python/Plugins/Extensions/BMediaCenter/skins/defaultHD/images/Browser.png" position="0,0" size="1920,1080" zPosition="-20" alphatest="blend" scale="1" />
+		<widget source="header" render="Label" position="120,20" size="700,60" font="Regular;36" foregroundColor="#0050bbff" backgroundColor="#00000000" zPosition="6" transparent="1" valign="center" />
+		<widget source="global.CurrentTime" render="Label" position="1280,26" size="600,48" zPosition="6" transparent="1" font="Regular;32" foregroundColor="#00ccffff" backgroundColor="#00000000" halign="right">
+			<convert type="ClockToText">Format:%a, %d.%m.%Y   %H:%M</convert>
+		</widget>
+		<ePixmap pixmap="/usr/lib/enigma2/python/Plugins/Extensions/BMediaCenter/skins/defaultHD/images/dock_video.png" position="20,12" size="80,80" zPosition="3" alphatest="blend" scale="1" />
+		<widget source="key_red" render="Pixmap" position="23,1018" size="35,35" zPosition="6" transparent="1" pixmap="/usr/lib/enigma2/python/Plugins/Extensions/BMediaCenter/icons/key_red.png" alphatest="blend" scale="1">
+			<convert type="ConditionalShowHide" />
+		</widget>
+		<widget source="key_red" render="Label" position="70,1000" size="265,70" font="Regular;27" foregroundColor="#00ffffff" backgroundColor="#00000000" zPosition="6" transparent="1" valign="center" />
+		<widget source="key_green" render="Pixmap" position="338,1018" size="35,35" zPosition="6" transparent="1" pixmap="/usr/lib/enigma2/python/Plugins/Extensions/BMediaCenter/icons/key_green.png" alphatest="blend" scale="1">
+			<convert type="ConditionalShowHide" />
+		</widget>
+		<widget source="key_green" render="Label" position="385,1000" size="265,70" font="Regular;27" foregroundColor="#00ffffff" backgroundColor="#00000000" zPosition="6" transparent="1" valign="center" />
+		<widget source="key_yellow" render="Pixmap" position="653,1018" size="35,35" zPosition="6" transparent="1" pixmap="/usr/lib/enigma2/python/Plugins/Extensions/BMediaCenter/icons/key_yellow.png" alphatest="blend" scale="1">
+			<convert type="ConditionalShowHide" />
+		</widget>
+		<widget source="key_yellow" render="Label" position="700,1000" size="265,70" font="Regular;27" foregroundColor="#00ffffff" backgroundColor="#00000000" zPosition="6" transparent="1" valign="center" />
+		<widget source="key_blue" render="Pixmap" position="968,1018" size="35,35" zPosition="6" transparent="1" pixmap="/usr/lib/enigma2/python/Plugins/Extensions/BMediaCenter/icons/key_blue.png" alphatest="blend" scale="1">
+			<convert type="ConditionalShowHide" />
+		</widget>
+		<widget source="key_blue" render="Label" position="1015,1000" size="265,70" font="Regular;27" foregroundColor="#00ffffff" backgroundColor="#00000000" zPosition="6" transparent="1" valign="center" />
+		<ePixmap pixmap="/usr/lib/enigma2/python/Plugins/Extensions/BMediaCenter/skins/defaultHD/images/Bg_moviedetails.png" position="40,122" size="1240,830" zPosition="-17" alphatest="blend" scale="1" />
+		<widget name="title" position="80,150" size="1160,56" font="Regular;42" foregroundColor="#00ffe875" backgroundColor="#00000000" zPosition="6" transparent="1" noWrap="1" />
+		<widget name="details" position="80,214" size="1160,76" font="Regular;26" foregroundColor="#00b0b0b0" backgroundColor="#00000000" zPosition="6" transparent="1" />
+		<widget name="text" position="80,300" size="1160,620" font="Regular;32" foregroundColor="#00ffffff" backgroundColor="#00000000" zPosition="6" transparent="1" />
+		<widget name="cover" position="1320,170" size="500,730" pixmap="/usr/lib/enigma2/python/Plugins/Extensions/BMediaCenter/skins/defaultHD/images/no_cover.png" zPosition="6" alphatest="blend" scale="1" />
+	</screen>
+	<screen name="MC_Posters" position="0,0" size="1920,1080" resolution="1920,1080" title="Media Center" flags="wfNoBorder" backgroundColor="#00000000">
+		<ePixmap pixmap="/usr/lib/enigma2/python/Plugins/Extensions/BMediaCenter/skins/defaultHD/images/Browser.png" position="0,0" size="1920,1080" zPosition="-20" alphatest="blend" scale="1" />
+		<widget source="header" render="Label" position="120,20" size="700,60" font="Regular;36" foregroundColor="#0050bbff" backgroundColor="#00000000" zPosition="6" transparent="1" valign="center" />
+		<widget source="global.CurrentTime" render="Label" position="1280,26" size="600,48" zPosition="6" transparent="1" font="Regular;32" foregroundColor="#00ccffff" backgroundColor="#00000000" halign="right">
+			<convert type="ClockToText">Format:%a, %d.%m.%Y   %H:%M</convert>
+		</widget>
+		<ePixmap pixmap="/usr/lib/enigma2/python/Plugins/Extensions/BMediaCenter/skins/defaultHD/images/dock_video.png" position="20,12" size="80,80" zPosition="3" alphatest="blend" scale="1" />
+		<widget source="key_red" render="Pixmap" position="23,1018" size="35,35" zPosition="6" transparent="1" pixmap="/usr/lib/enigma2/python/Plugins/Extensions/BMediaCenter/icons/key_red.png" alphatest="blend" scale="1">
+			<convert type="ConditionalShowHide" />
+		</widget>
+		<widget source="key_red" render="Label" position="70,1000" size="265,70" font="Regular;27" foregroundColor="#00ffffff" backgroundColor="#00000000" zPosition="6" transparent="1" valign="center" />
+		<widget source="key_yellow" render="Pixmap" position="338,1018" size="35,35" zPosition="6" transparent="1" pixmap="/usr/lib/enigma2/python/Plugins/Extensions/BMediaCenter/icons/key_yellow.png" alphatest="blend" scale="1">
+			<convert type="ConditionalShowHide" />
+		</widget>
+		<widget source="key_yellow" render="Label" position="385,1000" size="265,70" font="Regular;27" foregroundColor="#00ffffff" backgroundColor="#00000000" zPosition="6" transparent="1" valign="center" />
+		<widget name="currentfolder" position="440,18" size="820,56" font="Regular;28" foregroundColor="#00ffffff" backgroundColor="#00000000" zPosition="6" transparent="1" valign="center" noWrap="1" />
+		<widget name="frame" position="0,0" size="232,342" backgroundColor="#0050bbff" zPosition="4" />
+		<widget name="cover0" position="80,135" size="220,330" zPosition="6" alphatest="blend" scale="1" />
+		<widget name="name0" position="50,469" size="280,68" font="Regular;24" foregroundColor="#00ffffff" backgroundColor="#00000000" zPosition="6" transparent="1" halign="center" />
+		<widget name="cover1" position="386,135" size="220,330" zPosition="6" alphatest="blend" scale="1" />
+		<widget name="name1" position="356,469" size="280,68" font="Regular;24" foregroundColor="#00ffffff" backgroundColor="#00000000" zPosition="6" transparent="1" halign="center" />
+		<widget name="cover2" position="692,135" size="220,330" zPosition="6" alphatest="blend" scale="1" />
+		<widget name="name2" position="662,469" size="280,68" font="Regular;24" foregroundColor="#00ffffff" backgroundColor="#00000000" zPosition="6" transparent="1" halign="center" />
+		<widget name="cover3" position="998,135" size="220,330" zPosition="6" alphatest="blend" scale="1" />
+		<widget name="name3" position="968,469" size="280,68" font="Regular;24" foregroundColor="#00ffffff" backgroundColor="#00000000" zPosition="6" transparent="1" halign="center" />
+		<widget name="cover4" position="1304,135" size="220,330" zPosition="6" alphatest="blend" scale="1" />
+		<widget name="name4" position="1274,469" size="280,68" font="Regular;24" foregroundColor="#00ffffff" backgroundColor="#00000000" zPosition="6" transparent="1" halign="center" />
+		<widget name="cover5" position="1610,135" size="220,330" zPosition="6" alphatest="blend" scale="1" />
+		<widget name="name5" position="1580,469" size="280,68" font="Regular;24" foregroundColor="#00ffffff" backgroundColor="#00000000" zPosition="6" transparent="1" halign="center" />
+		<widget name="cover6" position="80,541" size="220,330" zPosition="6" alphatest="blend" scale="1" />
+		<widget name="name6" position="50,875" size="280,68" font="Regular;24" foregroundColor="#00ffffff" backgroundColor="#00000000" zPosition="6" transparent="1" halign="center" />
+		<widget name="cover7" position="386,541" size="220,330" zPosition="6" alphatest="blend" scale="1" />
+		<widget name="name7" position="356,875" size="280,68" font="Regular;24" foregroundColor="#00ffffff" backgroundColor="#00000000" zPosition="6" transparent="1" halign="center" />
+		<widget name="cover8" position="692,541" size="220,330" zPosition="6" alphatest="blend" scale="1" />
+		<widget name="name8" position="662,875" size="280,68" font="Regular;24" foregroundColor="#00ffffff" backgroundColor="#00000000" zPosition="6" transparent="1" halign="center" />
+		<widget name="cover9" position="998,541" size="220,330" zPosition="6" alphatest="blend" scale="1" />
+		<widget name="name9" position="968,875" size="280,68" font="Regular;24" foregroundColor="#00ffffff" backgroundColor="#00000000" zPosition="6" transparent="1" halign="center" />
+		<widget name="cover10" position="1304,541" size="220,330" zPosition="6" alphatest="blend" scale="1" />
+		<widget name="name10" position="1274,875" size="280,68" font="Regular;24" foregroundColor="#00ffffff" backgroundColor="#00000000" zPosition="6" transparent="1" halign="center" />
+		<widget name="cover11" position="1610,541" size="220,330" zPosition="6" alphatest="blend" scale="1" />
+		<widget name="name11" position="1580,875" size="280,68" font="Regular;24" foregroundColor="#00ffffff" backgroundColor="#00000000" zPosition="6" transparent="1" halign="center" />
+	</screen>
+	<screen name="MC_PictureViewer" position="0,0" size="1920,1080" resolution="1920,1080" title="Media Center" flags="wfNoBorder" backgroundColor="#00000000">
+		<ePixmap pixmap="/usr/lib/enigma2/python/Plugins/Extensions/BMediaCenter/skins/defaultHD/images/Browser.png" position="0,0" size="1920,1080" zPosition="-20" alphatest="blend" scale="1" />
+		<widget source="header" render="Label" position="120,20" size="700,60" font="Regular;36" foregroundColor="#0050bbff" backgroundColor="#00000000" zPosition="6" transparent="1" valign="center" />
+		<widget source="global.CurrentTime" render="Label" position="1280,26" size="600,48" zPosition="6" transparent="1" font="Regular;32" foregroundColor="#00ccffff" backgroundColor="#00000000" halign="right">
+			<convert type="ClockToText">Format:%a, %d.%m.%Y   %H:%M</convert>
+		</widget>
+		<ePixmap pixmap="/usr/lib/enigma2/python/Plugins/Extensions/BMediaCenter/skins/defaultHD/images/MenuIconPicture.png" position="24,124" size="1872,836" zPosition="-18" alphatest="blend" scale="1" />
+		<ePixmap pixmap="/usr/lib/enigma2/python/Plugins/Extensions/BMediaCenter/skins/defaultHD/images/dock_picture.png" position="20,12" size="80,80" zPosition="3" alphatest="blend" scale="1" />
+		<widget source="key_red" render="Pixmap" position="23,1018" size="35,35" zPosition="6" transparent="1" pixmap="/usr/lib/enigma2/python/Plugins/Extensions/BMediaCenter/icons/key_red.png" alphatest="blend" scale="1">
+			<convert type="ConditionalShowHide" />
+		</widget>
+		<widget source="key_red" render="Label" position="70,1000" size="265,70" font="Regular;27" foregroundColor="#00ffffff" backgroundColor="#00000000" zPosition="6" transparent="1" valign="center" />
+		<widget source="key_green" render="Pixmap" position="338,1018" size="35,35" zPosition="6" transparent="1" pixmap="/usr/lib/enigma2/python/Plugins/Extensions/BMediaCenter/icons/key_green.png" alphatest="blend" scale="1">
+			<convert type="ConditionalShowHide" />
+		</widget>
+		<widget source="key_green" render="Label" position="385,1000" size="265,70" font="Regular;27" foregroundColor="#00ffffff" backgroundColor="#00000000" zPosition="6" transparent="1" valign="center" />
+		<widget source="key_yellow" render="Pixmap" position="653,1018" size="35,35" zPosition="6" transparent="1" pixmap="/usr/lib/enigma2/python/Plugins/Extensions/BMediaCenter/icons/key_yellow.png" alphatest="blend" scale="1">
+			<convert type="ConditionalShowHide" />
+		</widget>
+		<widget source="key_yellow" render="Label" position="700,1000" size="265,70" font="Regular;27" foregroundColor="#00ffffff" backgroundColor="#00000000" zPosition="6" transparent="1" valign="center" />
+		<widget source="key_blue" render="Pixmap" position="968,1018" size="35,35" zPosition="6" transparent="1" pixmap="/usr/lib/enigma2/python/Plugins/Extensions/BMediaCenter/icons/key_blue.png" alphatest="blend" scale="1">
+			<convert type="ConditionalShowHide" />
+		</widget>
+		<widget source="key_blue" render="Label" position="1015,1000" size="265,70" font="Regular;27" foregroundColor="#00ffffff" backgroundColor="#00000000" zPosition="6" transparent="1" valign="center" />
+		<ePixmap pixmap="/usr/lib/enigma2/python/Plugins/Extensions/BMediaCenter/icons/key_info.png" position="1300,1018" size="60,34" zPosition="3" alphatest="blend" scale="1" />
+		<widget source="key_info" render="Label" position="1372,1000" size="300,70" font="Regular;27" foregroundColor="#00ffffff" backgroundColor="#00000000" zPosition="6" transparent="1" valign="center" />
+		<ePixmap pixmap="/usr/lib/enigma2/python/Plugins/Extensions/BMediaCenter/skins/defaultHD/images/folder_path.png" position="383,150" size="56,56" zPosition="3" alphatest="blend" scale="1" />
+		<widget name="currentfolder" position="453,150" size="1000,56" font="Regular;28" foregroundColor="#00ffffff" backgroundColor="#00000000" zPosition="6" transparent="1" valign="center" noWrap="1" />
+		<widget name="filelist" position="383,235" size="740,585" font="Regular;30" zPosition="6" scrollbarMode="showOnDemand" enableWrapAround="1" itemHeight="45" transparent="1" />
+		<widget name="thumbnail" position="1150,235" size="400,400" zPosition="6" alphatest="blend" />
+	</screen>
+	<screen name="MC_PicExif" position="0,0" size="1920,1080" resolution="1920,1080" title="Media Center" flags="wfNoBorder" backgroundColor="#00000000">
+		<ePixmap pixmap="/usr/lib/enigma2/python/Plugins/Extensions/BMediaCenter/skins/defaultHD/images/Browser.png" position="0,0" size="1920,1080" zPosition="-20" alphatest="blend" scale="1" />
+		<widget source="header" render="Label" position="120,20" size="700,60" font="Regular;36" foregroundColor="#0050bbff" backgroundColor="#00000000" zPosition="6" transparent="1" valign="center" />
+		<widget source="global.CurrentTime" render="Label" position="1280,26" size="600,48" zPosition="6" transparent="1" font="Regular;32" foregroundColor="#00ccffff" backgroundColor="#00000000" halign="right">
+			<convert type="ClockToText">Format:%a, %d.%m.%Y   %H:%M</convert>
+		</widget>
+		<ePixmap pixmap="/usr/lib/enigma2/python/Plugins/Extensions/BMediaCenter/skins/defaultHD/images/MenuIconPicture.png" position="24,124" size="1872,836" zPosition="-18" alphatest="blend" scale="1" />
+		<ePixmap pixmap="/usr/lib/enigma2/python/Plugins/Extensions/BMediaCenter/skins/defaultHD/images/dock_picture.png" position="20,12" size="80,80" zPosition="3" alphatest="blend" scale="1" />
+		<widget source="key_red" render="Pixmap" position="23,1018" size="35,35" zPosition="6" transparent="1" pixmap="/usr/lib/enigma2/python/Plugins/Extensions/BMediaCenter/icons/key_red.png" alphatest="blend" scale="1">
+			<convert type="ConditionalShowHide" />
+		</widget>
+		<widget source="key_red" render="Label" position="70,1000" size="265,70" font="Regular;27" foregroundColor="#00ffffff" backgroundColor="#00000000" zPosition="6" transparent="1" valign="center" />
+		<ePixmap pixmap="/usr/lib/enigma2/python/Plugins/Extensions/BMediaCenter/skins/defaultHD/images/folder_path.png" position="383,150" size="56,56" zPosition="3" alphatest="blend" scale="1" />
+		<widget name="currentfolder" position="453,150" size="1000,56" font="Regular;28" foregroundColor="#00ffffff" backgroundColor="#00000000" zPosition="6" transparent="1" valign="center" noWrap="1" />
+		<widget name="names" position="383,235" size="300,630" font="Regular;26" foregroundColor="#0050bbff" backgroundColor="#00000000" zPosition="6" transparent="1" />
+		<widget name="values" position="700,235" size="430,630" font="Regular;26" foregroundColor="#00ffffff" backgroundColor="#00000000" zPosition="6" transparent="1" />
+		<widget name="thumbnail" position="1150,235" size="400,400" zPosition="6" alphatest="blend" />
+	</screen>
+	<screen name="MC_SelectMusic" position="0,0" size="1920,1080" resolution="1920,1080" title="Media Center" flags="wfNoBorder" backgroundColor="#00000000">
+		<ePixmap pixmap="/usr/lib/enigma2/python/Plugins/Extensions/BMediaCenter/skins/defaultHD/images/Browser.png" position="0,0" size="1920,1080" zPosition="-20" alphatest="blend" scale="1" />
+		<widget source="header" render="Label" position="120,20" size="700,60" font="Regular;36" foregroundColor="#0050bbff" backgroundColor="#00000000" zPosition="6" transparent="1" valign="center" />
+		<widget source="global.CurrentTime" render="Label" position="1280,26" size="600,48" zPosition="6" transparent="1" font="Regular;32" foregroundColor="#00ccffff" backgroundColor="#00000000" halign="right">
+			<convert type="ClockToText">Format:%a, %d.%m.%Y   %H:%M</convert>
+		</widget>
+		<ePixmap pixmap="/usr/lib/enigma2/python/Plugins/Extensions/BMediaCenter/skins/defaultHD/images/MenuIconMusic.png" position="24,124" size="1872,836" zPosition="-18" alphatest="blend" scale="1" />
+		<ePixmap pixmap="/usr/lib/enigma2/python/Plugins/Extensions/BMediaCenter/skins/defaultHD/images/dock_apsettings.png" position="20,12" size="80,80" zPosition="3" alphatest="blend" scale="1" />
+		<ePixmap pixmap="/usr/lib/enigma2/python/Plugins/Extensions/BMediaCenter/skins/defaultHD/images/folder_path.png" position="181,140" size="56,56" zPosition="3" alphatest="blend" scale="1" />
+		<widget name="currentfolder" position="251,140" size="1300,56" font="Regular;28" foregroundColor="#00ffffff" backgroundColor="#00000000" zPosition="6" transparent="1" valign="center" noWrap="1" />
+		<widget name="filelist" position="180,220" size="1370,630" font="Regular;30" zPosition="6" scrollbarMode="showOnDemand" enableWrapAround="1" itemHeight="45" transparent="1" />
+	</screen>
+	<screen name="MC_About" position="0,0" size="1920,1080" resolution="1920,1080" title="Media Center" flags="wfNoBorder" backgroundColor="#00000000">
+		<ePixmap pixmap="/usr/lib/enigma2/python/Plugins/Extensions/BMediaCenter/skins/defaultHD/images/Browser.png" position="0,0" size="1920,1080" zPosition="-20" alphatest="blend" scale="1" />
+		<widget source="header" render="Label" position="120,20" size="700,60" font="Regular;36" foregroundColor="#0050bbff" backgroundColor="#00000000" zPosition="6" transparent="1" valign="center" />
+		<widget source="global.CurrentTime" render="Label" position="1280,26" size="600,48" zPosition="6" transparent="1" font="Regular;32" foregroundColor="#00ccffff" backgroundColor="#00000000" halign="right">
+			<convert type="ClockToText">Format:%a, %d.%m.%Y   %H:%M</convert>
+		</widget>
+		<ePixmap pixmap="/usr/lib/enigma2/python/Plugins/Extensions/BMediaCenter/skins/defaultHD/images/MenuIconSettings.png" position="24,124" size="1872,836" zPosition="-18" alphatest="blend" scale="1" />
+		<ePixmap pixmap="/usr/lib/enigma2/python/Plugins/Extensions/BMediaCenter/skins/defaultHD/images/dock_settings.png" position="20,12" size="80,80" zPosition="3" alphatest="blend" scale="1" />
+		<widget source="key_red" render="Pixmap" position="23,1018" size="35,35" zPosition="6" transparent="1" pixmap="/usr/lib/enigma2/python/Plugins/Extensions/BMediaCenter/icons/key_red.png" alphatest="blend" scale="1">
+			<convert type="ConditionalShowHide" />
+		</widget>
+		<widget source="key_red" render="Label" position="70,1000" size="265,70" font="Regular;27" foregroundColor="#00ffffff" backgroundColor="#00000000" zPosition="6" transparent="1" valign="center" />
+		<widget source="names" render="Label" position="400,240" size="330,620" font="Regular;28" foregroundColor="#0050bbff" backgroundColor="#00000000" zPosition="6" transparent="1" />
+		<widget source="values" render="Label" position="750,240" size="790,620" font="Regular;28" foregroundColor="#00ffffff" backgroundColor="#00000000" zPosition="6" transparent="1" />
+	</screen>
+	<screen name="MC_Setup" position="0,0" size="1920,1080" resolution="1920,1080" title="Media Center" flags="wfNoBorder" backgroundColor="#00000000">
+		<ePixmap pixmap="/usr/lib/enigma2/python/Plugins/Extensions/BMediaCenter/skins/defaultHD/images/Browser.png" position="0,0" size="1920,1080" zPosition="-20" alphatest="blend" scale="1" />
+		<widget source="Title" render="Label" position="120,20" size="1100,60" font="Regular;36" foregroundColor="#0050bbff" backgroundColor="#00000000" zPosition="6" transparent="1" valign="center" />
+		<widget source="global.CurrentTime" render="Label" position="1280,26" size="600,48" zPosition="6" transparent="1" font="Regular;32" foregroundColor="#00ccffff" backgroundColor="#00000000" halign="right">
+			<convert type="ClockToText">Format:%a, %d.%m.%Y   %H:%M</convert>
+		</widget>
+		<ePixmap pixmap="/usr/lib/enigma2/python/Plugins/Extensions/BMediaCenter/skins/defaultHD/images/MenuIconSettings.png" position="24,124" size="1872,836" zPosition="-18" alphatest="blend" scale="1" />
+		<ePixmap pixmap="/usr/lib/enigma2/python/Plugins/Extensions/BMediaCenter/skins/defaultHD/images/dock_settings.png" position="20,12" size="80,80" zPosition="3" alphatest="blend" scale="1" />
+		<widget name="config" position="385,225" size="1150,495" itemHeight="45" font="Regular;30" scrollbarMode="showOnDemand" transparent="1" zPosition="6" />
+		<widget name="footnote" position="385,725" size="1150,34" font="Regular;24" foregroundColor="#00ffe875" backgroundColor="#00000000" zPosition="6" transparent="1" />
+		<widget name="description" position="385,765" size="1150,100" font="Regular;26" foregroundColor="#00ffffff" backgroundColor="#00000000" zPosition="6" transparent="1" valign="center" />
+		<widget source="key_red" render="Pixmap" position="23,1018" size="35,35" zPosition="6" transparent="1" pixmap="/usr/lib/enigma2/python/Plugins/Extensions/BMediaCenter/icons/key_red.png" alphatest="blend" scale="1">
+			<convert type="ConditionalShowHide" />
+		</widget>
+		<widget source="key_red" render="Label" position="70,1000" size="265,70" font="Regular;27" foregroundColor="#00ffffff" backgroundColor="#00000000" zPosition="6" transparent="1" valign="center" />
+		<widget source="key_green" render="Pixmap" position="338,1018" size="35,35" zPosition="6" transparent="1" pixmap="/usr/lib/enigma2/python/Plugins/Extensions/BMediaCenter/icons/key_green.png" alphatest="blend" scale="1">
+			<convert type="ConditionalShowHide" />
+		</widget>
+		<widget source="key_green" render="Label" position="385,1000" size="265,70" font="Regular;27" foregroundColor="#00ffffff" backgroundColor="#00000000" zPosition="6" transparent="1" valign="center" />
+		<widget source="infotext" render="Pixmap" position="1300,1018" size="60,34" zPosition="6" transparent="1" pixmap="/usr/lib/enigma2/python/Plugins/Extensions/BMediaCenter/icons/key_info.png" alphatest="blend" scale="1">
+			<convert type="ConditionalShowHide" />
+		</widget>
+		<widget source="infotext" render="Label" position="1372,1000" size="300,70" font="Regular;27" foregroundColor="#00ffffff" backgroundColor="#00000000" zPosition="6" transparent="1" valign="center" />
+	</screen>
 </skin>

@@ -1,92 +1,42 @@
-from Components.config import config, ConfigSubsection, ConfigSelection, ConfigInteger, ConfigSubList, ConfigText, ConfigYesNo
+# Loaded at the start of enigma2: translation and the two settings plugin.py needs. Everything else is loaded on demand.
+from gettext import bindtextdomain, dgettext, dngettext, gettext, translation
+from os.path import join
+
+from Components.config import ConfigSubsection, ConfigYesNo, config
 from Components.Language import language
-from Tools.Directories import resolveFilename, SCOPE_PLUGINS
-from gettext import bindtextdomain, dgettext, gettext
+from Tools.Directories import SCOPE_PLUGINS, resolveFilename
 
-currentmcversion = "099"
-currentmcplatform = "sh4"
+__version__ = "1.1"
 
-config.plugins.mc_favorites = ConfigSubsection()
-config.plugins.mc_favorites.foldercount = ConfigInteger(0)
-config.plugins.mc_favorites.folders = ConfigSubList()
+PluginLanguageDomain = "BMediaCenter"
+PLUGINPATH = resolveFilename(SCOPE_PLUGINS, f"Extensions/{PluginLanguageDomain}/")
 
 config.plugins.mc_globalsettings = ConfigSubsection()
 config.plugins.mc_globalsettings.showinmainmenu = ConfigYesNo(default=True)
 config.plugins.mc_globalsettings.showinextmenu = ConfigYesNo(default=False)
-config.plugins.mc_globalsettings.currentversion = ConfigInteger(0, (0, 999))
-config.plugins.mc_globalsettings.currentplatform = ConfigText(default=currentmcplatform)
-
-config.plugins.mc_globalsettings.currentversion.value = currentmcversion
-config.plugins.mc_globalsettings.currentplatform.value = currentmcplatform
-
-PluginLanguageDomain = "BMediaCenter"
-PluginLanguagePath = "Extensions/BMediaCenter/locale"
-# Load Language
 
 
 def localeInit():
-	bindtextdomain(PluginLanguageDomain, resolveFilename(SCOPE_PLUGINS, PluginLanguagePath))
+	bindtextdomain(PluginLanguageDomain, join(PLUGINPATH, "locale"))
+
+
+def pluginCatalog():
+	# The plugin's own catalogue for the current language ({} without one); gettext caches the file.
+	return getattr(translation(PluginLanguageDomain, join(PLUGINPATH, "locale"), fallback=True), "_catalog", {})
 
 
 def _(txt):
 	t = dgettext(PluginLanguageDomain, txt)
-	if t == txt:
+	if t == txt and txt not in pluginCatalog():
+		# Only strings the plugin does not translate fall back to enigma2's catalogue: a translation
+		# equal to the English text must not become enigma2's own one.
 		t = gettext(txt)
 	return t
 
 
+def ngettext(singular, plural, n):
+	return dngettext(PluginLanguageDomain, singular, plural, n)
+
+
 localeInit()
 language.addCallback(localeInit)
-# Favorite Folders
-
-
-def addFavoriteFolders():
-	i = len(config.plugins.mc_favorites.folders)
-	config.plugins.mc_favorites.folders.append(ConfigSubsection())
-	config.plugins.mc_favorites.folders[i].name = ConfigText("", False)
-	config.plugins.mc_favorites.folders[i].basedir = ConfigText("/", False)
-	config.plugins.mc_favorites.foldercount.value = i + 1
-	return i
-
-
-for i in range(0, config.plugins.mc_favorites.foldercount.value):
-	addFavoriteFolders()
-# VLC PLAYER CONFIG
-config.plugins.mc_vlc = ConfigSubsection()
-config.plugins.mc_vlc.lastDir = ConfigText(default="")
-
-config.plugins.mc_vlc.foldercount = ConfigInteger(0)
-config.plugins.mc_vlc.folders = ConfigSubList()
-
-config.plugins.mc_vlc.vcodec = ConfigSelection({"mp1v": "MPEG1", "mp2v": "MPEG2"}, "mp2v")
-config.plugins.mc_vlc.vb = ConfigInteger(1000, (100, 9999))
-config.plugins.mc_vlc.acodec = ConfigSelection({"mpga": "MP1", "mp2a": "MP2", "mp3": "MP3"}, "mp2a")
-config.plugins.mc_vlc.ab = ConfigInteger(128, (64, 320))
-config.plugins.mc_vlc.samplerate = ConfigSelection({"0": "as Input", "44100": "44100", "48000": "48000"}, "0")
-config.plugins.mc_vlc.channels = ConfigInteger(2, (1, 9))
-config.plugins.mc_vlc.width = ConfigSelection(["352", "704", "720"])
-config.plugins.mc_vlc.height = ConfigSelection(["288", "576"])
-config.plugins.mc_vlc.fps = ConfigInteger(25, (1, 99))
-config.plugins.mc_vlc.aspect = ConfigSelection(["none", "16:9", "4:3"], "none")
-config.plugins.mc_vlc.soverlay = ConfigYesNo()
-config.plugins.mc_vlc.checkdvd = ConfigYesNo(True)
-config.plugins.mc_vlc.notranscode = ConfigYesNo(False)
-
-config.plugins.mc_vlc.servercount = ConfigInteger(0)
-config.plugins.mc_vlc.servers = ConfigSubList()
-
-
-def addVlcServerConfig():
-	i = len(config.plugins.mc_vlc.servers)
-	config.plugins.mc_vlc.servers.append(ConfigSubsection())
-	config.plugins.mc_vlc.servers[i].host = ConfigText("", False)
-	config.plugins.mc_vlc.servers[i].httpport = ConfigInteger(8080, (0, 65535))
-	config.plugins.mc_vlc.servers[i].basedir = ConfigText("/", False)
-	config.plugins.mc_vlc.servercount.value = i + 1
-	return i
-
-
-for i in range(0, config.plugins.mc_vlc.servercount.value):
-	addVlcServerConfig()
-
-__version__ = "1.0"

@@ -1,524 +1,601 @@
 from datetime import datetime
-from re import match, sub, I
-from os import system, remove
-from os.path import basename, split, splitext, exists
-from requests import get, exceptions
-from glob import glob
-from shutil import move
-import tmdbsimple as tmdb
-from enigma import getDesktop, eTimer, eServiceCenter
+from os.path import basename, dirname, isdir, isfile, join, normpath, splitext
+
+from enigma import eTimer
+
+from Components.ActionMap import HelpableActionMap
+from Components.config import config
 from Components.Label import Label
-from Components.config import config, configfile, ConfigSubsection, ConfigSelection, ConfigText, getConfigListEntry, ConfigYesNo
-from Components.ConfigList import ConfigListScreen
-from Components.FileList import FileList
-from Components.ActionMap import NumberActionMap, HelpableActionMap
 from Components.Language import language
+from Components.Pixmap import Pixmap
+from Components.ScrollLabel import ScrollLabel
 from Components.Sources.ServiceEvent import ServiceEvent
 from Components.Sources.StaticText import StaticText
-from Components.ScrollLabel import ScrollLabel
-from Screens.ChoiceBox import ChoiceBox
-from Screens.Screen import Screen
 from Screens.HelpMenu import HelpableScreen
-from Screens.InfoBar import MoviePlayer as OrgMoviePlayer
-from Tools.Directories import resolveFilename, pathExists, fileExists, SCOPE_MEDIA
+from Screens.InfoBar import MoviePlayer as CoreMoviePlayer
 from Screens.MessageBox import MessageBox
-from twisted.internet.reactor import callInThread
-from .GlobalFunctions import shortname, Showiframe
+from Screens.Screen import Screen
+from Screens.VirtualKeyBoard import VirtualKeyBoard
+
+from . import _, ngettext
+from .common import DISC, IMAGES, TMPDIR, VIDEO, MediaList, PictureBox, TileLoader, background, choose, deleteFile, findFiles, serviceReference
+from .net import cleanTitle, tmdbDetails, tmdbPoster, tmdbSearch, tmdbSure
+from .store import History
+
 try:
 	from Tools.EITFile import EITFile
-except ImportError:
+except ImportError:  # OpenViX: the information is saved as text.
 	EITFile = None
 
-config.plugins.mc_vp = ConfigSubsection()
-config.plugins.mc_vp.dvd = ConfigSelection(default="dvd", choices=[("dvd", "dvd"), ("movie", "movie")])
-config.plugins.mc_vp.lastDir = ConfigText(default=resolveFilename(SCOPE_MEDIA))
-config.plugins.mc_vp.themoviedb_coversize = ConfigSelection(default="w185", choices=["w92", "w185", "w500", "original"])
-config.plugins.mc_vp.themoviedb_fullinfo = ConfigYesNo(default=True)
-
-choiceList = [
-	("0.0", _("Name ascending")),
-	("0.1", _("Name descending")),
-	("1.0", _("Date ascending")),
-	("1.1", _("Date descending")),
-	("2.0", _("Size ascending")),
-	("2.1", _("Size descending"))
-]
-config.plugins.mc_vp_sortmode = ConfigSelection(default="0.0", choices=choiceList)
-
-COVERTMP = "/tmp/bmc.jpg"
-INFOTMP = "/tmp/bmc.txt"
+COVERS = (".jpg", ".png", ".jpeg", ".webp")
 
 
-class TMDB():
-	def __init__(self):
-		self.coverSize = config.plugins.mc_vp.themoviedb_coversize.value
-		self.lang = language.getLanguage().split("_", 1)[0]
-		if len(self.lang) < 2:
-			self.lang = "en"
-		self.coverFilename = None
-		tmdb.API_KEY = bytes.fromhex("64343265366238323061313534316363363963653738393637316665626133399"[:-1]).decode('utf-8')
-
-	def cleanFile(self, text):
-		cutlist = ['x264', '720p', '1080p', '1080i', 'PAL', 'GERMAN', 'ENGLiSH', 'WS', 'DVDRiP', 'UNRATED', 'RETAIL', 'Web-DL', 'DL', 'LD', 'MiC', 'MD', 'DVDR', 'BDRiP', 'BLURAY', 'DTS', 'UNCUT', 'ANiME',
-					'AC3MD', 'AC3', 'AC3D', 'TS', 'DVDSCR', 'COMPLETE', 'INTERNAL', 'DTSD', 'XViD', 'DIVX', 'DUBBED', 'LINE.DUBBED', 'DD51', 'DVDR9', 'DVDR5', 'h264', 'AVC',
-					'WEBHDTVRiP', 'WEBHDRiP', 'WEBRiP', 'WEBHDTV', 'WebHD', 'HDTVRiP', 'HDRiP', 'HDTV', 'ITUNESHD', 'REPACK', 'SYNC']
-		#text = text.replace('.wmv', '').replace('.flv', '').replace('.ts', '').replace('.m2ts', '').replace('.mkv', '').replace('.avi', '').replace('.mpeg', '').replace('.mpg', '').replace('.iso', '')
-
-		for word in cutlist:
-			text = sub(r'(\_|\-|\.|\+)' + word + r'(\_|\-|\.|\+)', '+', text, flags=I)
-		text = text.replace('.', ' ').replace('-', ' ').replace('_', ' ').replace('+', '')
-		return text
-
-	def threadDownloadPage(self, link, getCoverCallback):
-		try:
-			response = get(link)
-			response.raise_for_status()
-			with open(COVERTMP, "wb") as f:
-				f.write(response.content)
-			getCoverCallback()
-		except exceptions.RequestException as error:
-			print("[TMDb] Download cover Error: %s" % str(error))
-
-	def tmdbGetCover(self, coverUrl, getCoverCallback):
-		callInThread(self.threadDownloadPage, coverUrl, getCoverCallback)
-
-	def tmdbMovie(self, movieID, callback):
-		try:
-			movie = tmdb.Movies(int(movieID))
-			callback(movie.info(language=self.lang))
-		except Exception as error:
-			print("[TMDb] Movies Error: %s" % str(error))
-
-	def tmdbSearch(self, fileName, serviceref, session, selectCallback):
-		text = None
-		if serviceref:
-			info = eServiceCenter.getInstance().info(serviceref)
-			event = info and info.getEvent(serviceref)
-			if event:
-				text = event.getEventName()
-		if not text:
-			fileName = splitext(basename(fileName))[0]
-			text = self.cleanFile(fileName)
-		# splitname year
-		m = match(r'^(.*) \((19\d\d|20\d\d)\)$', text)
-		year = None
-		if m:
-			text, year = m.groups()
-		res = []
-		try:
-			search = tmdb.Search()
-			if year:
-				json_data = search.multi(query=text, language=self.lang, year=year)
-			else:
-				json_data = search.multi(query=text, language=self.lang)
-			for IDs in json_data['results']:
-				try:
-					media = str(IDs['media_type'])
-				except Exception:
-					media = ""
-				try:
-					id = str(IDs['id'])
-				except Exception:
-					id = ""
-
-				title = ""
-				try:
-					title = str(IDs['title'])
-				except Exception:
-					pass
-				try:
-					title = str(IDs['name'])
-				except Exception:
-					pass
-
-				date = ""
-				try:
-					date = str(IDs['release_date'])[:4]
-				except Exception:
-					pass
-
-				coverUrl = ""
-				try:
-					coverPath = str(IDs['poster_path'])
-					coverUrl = "http://image.tmdb.org/t/p/%s/%s" % (self.coverSize, coverPath)
-				except Exception:
-					pass
-
-				if id and title and media:
-					if media == "movie":
-						mediasubst = _("Movie")
-					else:
-						mediasubst = _("Series")
-					choice = "%s: %s (%s)" % (mediasubst, title, date)
-					res.append((choice, coverUrl, id, IDs, fileName.endswith('.ts')))
-
-			if len(res) > 1:
-				title = _("Please select")
-				session.openWithCallback(selectCallback, ChoiceBox, title=title, list=res)
-			elif len(res) == 0:
-				session.open(MessageBox, "Nothing found", MessageBox.TYPE_INFO, windowTitle="")
-			else:
-				selectCallback(res[0])
-				# show info
-		except Exception as error:
-			import traceback
-			traceback.print_exc()
-			session.open(MessageBox, "[TMDb] Error: %s" % str(error), MessageBox.TYPE_ERROR, windowTitle="")
+def coverOf(path):
+	"""Cover of a video or of a folder"""
+	if isdir(path):
+		names = [join(path, name) for name in ("folder.jpg", "poster.jpg", "cover.jpg", "folder.png", "poster.png")]
+	else:
+		base = splitext(path)[0]
+		names = [base + extension for extension in COVERS] + [join(dirname(path), name) for name in ("folder.jpg", "poster.jpg", "folder.png")]
+	return next((name for name in names if isfile(name)), None)
 
 
-class MoviePlayer(OrgMoviePlayer):
-	def __init__(self, session, service, slist=None, lastservice=None):
-		self.session = session
-		OrgMoviePlayer.__init__(self, session, service, slist=None, lastservice=None)
-		self.skinName = "MoviePlayer"
-		OrgMoviePlayer.WithoutStopClose = True
+def ownCover(path):
+	return any(isfile(splitext(path)[0] + extension) for extension in COVERS)
 
-	def doEofInternal(self, playing):
-		self.leavePlayer()
+
+def discOf(path):
+	"""The folder of a DVD, also if the folder VIDEO_TS itself is given"""
+	path = normpath(path)
+	if basename(path).upper() == "VIDEO_TS":
+		return dirname(path)
+	return path if isdir(join(path, "VIDEO_TS")) else None
+
+
+def currentLanguage():
+	return (language.getLanguage() or "en")[:2]
+
+
+def timeText(seconds):
+	return f"{seconds // 3600}:{seconds % 3600 // 60:02d}:{seconds % 60:02d}"
+
+
+def loadInformation(path, hit, withText=True):
+	"""Runs in a thread: details and cover of the video, saved next to it."""
+	base = splitext(path)[0]
+	details = tmdbDetails(hit, currentLanguage())
+	if not ownCover(path):
+		tmdbPoster(details, config.plugins.mc_vp.themoviedb_coversize.value, dirname(path), basename(base))
+	if withText and not any(isfile(base + extension) for extension in (".eit", ".txt")):
+		saveInformation(path, details)
+	return details
+
+
+def saveInformation(path, details):
+	base = splitext(path)[0]
+	text = "\n".join(filter(None, (details["overview"], "", ", ".join(details.get("genres") or []), details.get("date"))))
+	try:
+		if EITFile and not path.lower().endswith(".ts"):  # A recording has its own information.
+			EITFile(f"{base}.eit", "DEU" if currentLanguage() == "de" else "ENG", 0, datetime.now(), details.get("runtime", 0) * 60, details["title"], "", text).save()
+		else:
+			with open(f"{base}.txt", "w", encoding="utf-8") as f:
+				f.write(f"{text}\n")
+		return True
+	except Exception as err:  # Whatever goes wrong while writing: the player must go on.
+		print(f"[BMediaCenter] Error: information for '{path}' not saved: {err}")
+		return False
+
+
+class MoviePlayer(CoreMoviePlayer):  # The name selects the skin and the summary of the movie player of enigma2.
+	def __init__(self, session, service, position=0, playNext=None, history=None):
+		CoreMoviePlayer.__init__(self, session, service)
+		self.fromMovieSelection = False
+		self.startPosition = position
+		self.playNext = playNext
+		self.history = history
+		if history and history.position(service.getPath()):
+			self.ENABLE_RESUME_SUPPORT = False  # Already asked, enigma2 must not ask again.
+		if position:
+			self.startTimer = eTimer()
+			self.startTimer.callback.append(self.goToStart)
+			self.startTimer.start(1500, True)
+		self.tries = 0
+		self.historyTimer = eTimer()
+		self.historyTimer.callback.append(self.remember)
+		self.historyTimer.start(10000)  # enigma2 closes the player in several ways, the position is known in all of them.
+		self.onClose.append(self.stopTimers)
+
+	def stopTimers(self):
+		self.historyTimer.stop()
+		if self.startPosition:
+			self.startTimer.stop()
+
+	def getSeekable(self):
+		service = self.session.nav.getCurrentService()
+		return service and service.seek()
+
+	def goToStart(self):
+		seekable = self.getSeekable()
+		length = seekable and seekable.getLength()
+		self.tries += 1
+		if length and not length[0] and length[1] > 0:
+			seekable.seekTo(self.startPosition * 90000)
+		elif self.tries < 10:
+			self.startTimer.start(1000, True)
+
+	def remember(self, finished=False):
+		path = self.cur_service.getPath() if self.cur_service else ""
+		if not self.history or not path.startswith("/"):
+			return
+		if finished:
+			self.history.remove(path)
+			return
+		seekable = self.getSeekable()
+		position = seekable and seekable.getPlayPosition()
+		length = seekable and seekable.getLength()
+		if position and not position[0] and position[1] > 0:
+			self.history.update(path, position[1] // 90000, length[1] // 90000 if length and not length[0] else 0)
 
 	def leavePlayer(self):
+		self.remember()
 		self.close()
 
+	def doEofInternal(self, playing):
+		if not self.execing or not playing:
+			return
+		self.remember(True)
+		service = self.playNext and self.playNext()
+		if service:
+			self.cur_service = service
+			self.session.nav.stopService()
+			self.session.nav.playService(service)
+			self.showAfterSeek()
+		else:
+			self.close()
 
-class MC_VideoPlayer(Screen, HelpableScreen, TMDB):
+
+class MC_VideoPlayer(Screen, HelpableScreen):
 	def __init__(self, session):
 		Screen.__init__(self, session)
 		HelpableScreen.__init__(self)
-		TMDB.__init__(self)
-		self["key_red"] = StaticText(_("Delete Movie"))
-		self["key_green"] = StaticText("")
-		self["key_yellow"] = StaticText("Info")
-		self["moviedetailsbg"] = StaticText("")
-		self["currentfolder"] = Label("")
-		self["currentfavname"] = Label("")
-		self["moviedetails"] = ScrollLabel()
-		self["moviedetails"].hide()
-		self.showiframe = Showiframe()
-		self.mvion = False
-		self.curfavfolder = -1
-		self.isTS = False
-		system("touch /tmp/bmcmovie")
-		self["actions"] = HelpableActionMap(self, "MC_VideoPlayerActions",
-		{
-			"ok": (self.KeyOk, "Play selected file"),
-			"cancel": (self.Exit, "Exit Video Player"),
-			"left": (self.leftUp, "List Top"),
-			"right": (self.rightDown, "List Bottom"),
-			"up": (self.up, "List up"),
-			"down": (self.down, "List down"),
-			"nextBouquet": (self.NextFavFolder, "Next Favorite Folder"),
-			"prevBouquet": (self.PrevFavFolder, "Previous Favorite Folder"),
-			"menu": (self.keySettings, _("Settings"))
-		}, -2)
-
-		self["moviefileactions"] = HelpableActionMap(self, "MC_VideoPlayerActions",
-		{
-			"yellow": (self.keyMovieInfo, _("Show Movie Info")),
-			"red": (self.keyDeleteMovie, _("Delete Movie"))
-		}, -2)
-		self["moviefileactions"].setEnabled(True)
-
-		self["movieinfoactions"] = HelpableActionMap(self, "MC_VideoPlayerActions",
-		{
-			"green": (self.keySave, _("Save Movie Info")),
-			"red": (self.keyCloseMovieInfo, _("Close"))
-		}, -2)
-		self["movieinfoactions"].setEnabled(False)
-
-		currDir = config.plugins.mc_vp.lastDir.value
-		if not pathExists(currDir):
-			currDir = "/"
-		self["currentfolder"].setText(str(currDir))
-		inhibitDirs = ["/bin", "/boot", "/dev", "/dev.static", "/etc", "/lib", "/proc", "/ram", "/root", "/sbin", "/sys", "/tmp", "/usr", "/var"]
-		self.filelist = FileList(currDir, useServiceRef=True, showDirectories=True, showFiles=True, matchingPattern=r"(?i)^.*\.(ts|vob|mpg|mpeg|avi|mkv|dat|iso|img|mp4|wmv|flv|divx|mov|ogm|m2ts)", additionalExtensions=None, sortDirs="0.0", sortFiles=config.plugins.mc_vp_sortmode.value, inhibitDirs=inhibitDirs)
-		self["filelist"] = self.filelist
-		self["filelist"].show()
+		self.setTitle(_("Video Player"))
+		self["header"] = StaticText(_("Video Player"))
+		self.history = History()
+		self["filelist"] = MediaList(config.plugins.mc_vp.lastDir.value, VIDEO, config.plugins.mc_vp_sortmode.value)
+		self["currentfolder"] = Label()
+		self["cover"] = PictureBox()
+		self["resume"] = Label()
 		self["Service"] = ServiceEvent()
-		self.filelist.onSelectionChanged.append(self.__selectionChanged)
-		self.detailtimer = eTimer()
-		self.detailtimer.callback.append(self.updateEventInfo)
+		for key, text in (("red", _("Delete")), ("green", _("Covers")), ("yellow", _("Information")), ("blue", _("Settings")), ("menu", _("Menu"))):
+			self[f"key_{key}"] = StaticText(text)
+		self.playing = None
+		self.timer = eTimer()
+		self.timer.callback.append(self.showDetails)
+		filelist = self["filelist"]
+		self["actions"] = HelpableActionMap(self, ["MC_MediaActions"], {
+			"ok": (self.keyOk, _("Play the video or open the folder")),
+			"playpause": (self.keyOk, _("Play the video or open the folder")),
+			"cancel": (self.keyCancel, _("Close the video player")),
+			"up": (filelist.moveUp, _("Move up")),
+			"down": (filelist.moveDown, _("Move down")),
+			"left": (filelist.pageUp, _("One page up")),
+			"right": (filelist.pageDown, _("One page down")),
+			"menu": (self.keyMenu, _("Open the menu")),
+			"red": (self.keyDelete, _("Delete the video")),
+			"green": (self.keyPosters, _("Show the videos of the folder with their covers")),
+			"yellow": (self.keyInformation, _("Search information and cover on the Internet")),
+			"info": (self.keyInformation, _("Search information and cover on the Internet")),
+			"blue": (self.keySettings, _("Open the settings"))
+		}, prio=-1)
+		filelist.onSelectionChanged.append(self.selectionChanged)
+		self.onLayoutFinish.append(self.showFolder)
+		self.onClose.append(self.finished)
 
-	def __selectionChanged(self):
-		if self.filelist.canDescent():
-			self["moviefileactions"].setEnabled(False)
-			self["key_yellow"].setText("")
-			self["key_red"].setText("")
-			return
-		self["key_yellow"].setText("Info")
-		self["key_red"].setText(_("Delete Movie"))
-		self["moviefileactions"].setEnabled(True)
-		self.detailtimer.start(500, True)
+	def finished(self):
+		self.timer.stop()
+		config.plugins.mc_vp.lastDir.value = self["filelist"].directory or "/"
+		config.plugins.mc_vp.lastDir.save()
 
-	def updateEventInfo(self):
-		if self.filelist.canDescent():
-			return
-		serviceref = self.filelist.getServiceRef()
-		if serviceref:
-			self["Service"].newService(serviceref)
+	def showFolder(self):
+		filelist = self["filelist"]
+		self["currentfolder"].setText(_("Search result") if filelist.found is not None else filelist.directory or _("List of storage devices"))
+		self.selectionChanged()
 
-	def up(self):
-		self["filelist"].up()
-		if self.mvion is True:
-			self.showiframe.finishStillPicture()
-		if self["filelist"].canDescent():
-			return
-		else:
-			self.cover()
+	def selectionChanged(self):
+		self.timer.start(400, True)
 
-	def down(self):
-		self["filelist"].down()
-		if self.mvion is True:
-			self.showiframe.finishStillPicture()
-		if self["filelist"].canDescent():
-			return
-		else:
-			self.cover()
+	def showDetails(self):
+		filelist = self["filelist"]
+		path = filelist.getPath()
+		video = bool(path) and not filelist.isDirectory()
+		self["cover"].showFile(coverOf(path) if path and not filelist.isParent() else None)
+		self["Service"].newService(serviceReference(path) if video else None)
+		position = self.history.position(path) if video and config.plugins.mc_vp.history.value else 0
+		self["resume"].setText(_("Watched up to %s") % timeText(position) if position else "")
 
-	def leftUp(self):
-		self["filelist"].pageUp()
-		if self.mvion is True:
-			self.showiframe.finishStillPicture()
-		if self["filelist"].canDescent():
-			return
-		else:
-			if self.mvion is True:
-				self.showiframe.finishStillPicture()
-			self.cover()
+	# Playback
 
-	def rightDown(self):
-		self["filelist"].pageDown()
-		if self.mvion is True:
-			self.showiframe.finishStillPicture()
-		if self["filelist"].canDescent():
-			if self.mvion is True:
-				self.showiframe.finishStillPicture()
-		else:
-			self.cover()
-
-	def NextFavFolder(self):
-		pass
-
-	def keyCloseMovieInfo(self):
-		if self.movieInfo:
-			self["movieinfoactions"].setEnabled(False)
-			self["moviefileactions"].setEnabled(True)
-			self["moviedetails"].setText("")
-			self["moviedetails"].hide()
-			self["filelist"].show()
-			self["filelist"].selectionEnabled(True)
-			self["key_red"].setText(_("Delete Movie"))
-			self["key_green"].setText("")
-			self["key_yellow"].setText(_("Show Movie Info"))
-			self["moviedetailsbg"].setText("")
-			self.movieInfo = None
-
-	def keyDeleteMovie(self):
-		def keyDeleteMovieCallback(ret):
-			if ret is True:
-				self.filename = self.filelist.getFilename()
-				if self.filename.endswith('.ts'):
-					path = self.filename.replace('.ts', '')
-					for fdelete in glob(path + '.*'):
-						remove(fdelete)
-
-				elif self.filename.endswith('.vob'):
-					path = self.filename.replace('.vob', '')
-					print('path: %s' % path)
-					for fdelete in glob(path + '.*'):
-						print('fdelete: %s' % fdelete)
-						remove(fdelete)
-
-				else:
-					path = self.filename
-					remove(path)
-				self.refreshList()
-
-		self.filename = self.filelist.getFilename()
-		self.session.openWithCallback(keyDeleteMovieCallback, MessageBox, _('Do you really want to delete\n%s ?') % self.filename, MessageBox.TYPE_YESNO)
-
-	def PrevFavFolder(self):
-		return
-
-	def keyMovieInfo(self):
-		if self["filelist"].canDescent():
-			return
-		self.movieInfo = None
-		self.coverFilename = "%s.jpg" % splitext(self["filelist"].getFilename())[0]
-		self.tmdbSearch(self["filelist"].getFilename(), self["filelist"].getServiceRef(), self.session, self.showMovieInfoCallback)
-
-	def showMovieInfoCallback(self, answer):
-		if answer is not None:
-			if exists(COVERTMP):
-				remove(COVERTMP)
-			self.isTS = answer[4]
-			self.tmdbGetCover(answer[1], self.tmdbGetCoverCallback)
-			if config.plugins.mc_vp.themoviedb_fullinfo.value:
-				self.tmdbMovie(answer[2], self.showMovieInfoPanel)
+	def keyOk(self):
+		filelist = self["filelist"]
+		path = filelist.getPath()
+		if filelist.isDirectory():
+			disc = None if filelist.isParent() or config.plugins.mc_vp.dvd.value != "dvd" else discOf(path)
+			if disc:
+				self.playDisc(disc)
 			else:
-				self.showMovieInfoPanel(answer[3])
+				filelist.descend()
+				self.showFolder()
+		elif path:
+			self.start(path)
 
-	def keySave(self):
-		if self.movieInfo:
-			try:
-				movieInfoFile = "%seit" % self.coverFilename[:-3]
-				genres = self.movieInfo.get("genres", [])
-				if genres:
-					genres = [genre["name"] for genre in genres]
-				overview = "%s\n\n%s\n%s\n" % (self.movieInfo["overview"], ",".join(genres), self.movieInfo["release_date"])
-				if EITFile and not self.isTS:
-					runtime = 60 * int(self.movieInfo.get("runtime", "0"))
-					title = self.movieInfo.get("title", "")
-					lang = "DEU" if self.lang == "de" else "ENG"  # TODO LANG
-					eitFile = EITFile(INFOTMP, lang, 0, datetime.now(), runtime, title, "", overview)
-					eitFile.save()
-				else:
-					with open(INFOTMP, "w", encoding="utf-8") as f:
-						f.write(overview)
-					movieInfoFile = "%stxt" % self.coverFilename[:-3]
-				move(INFOTMP, movieInfoFile)
-			except Exception:
-				import traceback
-				traceback.print_exc()
-				print("Error write movie info file")
-			self.keyCloseMovieInfo()
-
-	def showMovieInfoPanel(self, movieInfo):
-		self.movieInfo = movieInfo
-		details = "%s|%s\n" % (_("Overview"), self.movieInfo["overview"])
-		details += "\n"
-		genres = self.movieInfo.get("genres", [])
-		if genres:
-			genres = [genre["name"] for genre in genres]
-		details += "%s|%s\n" % (_("Genres"), ",".join(genres))
-		self["moviedetails"].setText(details)
-		self["moviedetails"].show()
-		self["movieinfoactions"].setEnabled(True)
-		self["moviefileactions"].setEnabled(False)
-		self["filelist"].hide()
-		self["key_red"].setText(_("Close"))
-		self["moviedetailsbg"].setText("_")
-		if self.isTS:
-			self["key_green"].setText(_("Save as TXT"))
-			movieInfoTXTFile = "%stxt" % self.coverFilename[:-3]
-			if exists(movieInfoTXTFile):
-				self["key_green"].setText(_("Overwrite TXT"))
+	def start(self, path):
+		position = self.history.position(path) if config.plugins.mc_vp.history.value else 0
+		if position:
+			choose(self, _("Watched up to %s") % timeText(position), [(_("Continue watching"), self.play, path, position), (_("Start from the beginning"), self.play, path)])
 		else:
-			self["key_green"].setText(_("Save as EIT"))
-			movieInfoFile = "%seit" % self.coverFilename[:-3]
-			if exists(movieInfoFile):
-				self["key_green"].setText("Overwrite EIT")
-		self["key_yellow"].setText("")
-		self["filelist"].selectionEnabled(False)
+			self.play(path)
 
-	def tmdbGetCoverCallback(self):
-		if exists(COVERTMP):  # and not exists(self.coverFilename):
-			try:
-				move(COVERTMP, self.coverFilename)
-			except OSError:
-				print("Error move cover file")
-				pass
-			self.updateEventInfo()
+	def play(self, path, position=0):
+		if splitext(path)[1].lower() in DISC and config.plugins.mc_vp.dvd.value == "dvd":
+			self.playDisc(path)
+			return
+		self.playing = path
+		self.session.openWithCallback(self.played, MoviePlayer, serviceReference(path), position, self.nextVideo, self.history if config.plugins.mc_vp.history.value else None)
 
-	def KeyOk(self):
-		self.filename = self.filelist.getFilename()
-		try:
-			if self.filename.endswith('.img') or self.filename.endswith('.iso') or self.filename.endswith('VIDEO_TS/') and config.plugins.mc_vp.dvd.value == "dvd":
-				self.showiframe.finishStillPicture()
-				from Screens import DVD
-				if self.filename.endswith('VIDEO_TS/'):
-					filepath = split(self.filename.rstrip('/'))[0]
-				else:
-					filepath = self.filename
-				self.session.open(DVD.DVDPlayer, dvd_filelist=[filepath])
-				return
-		except Exception as e:
-			print("DVD Player error: %s" % str(e))
-		if self.filelist.canDescent():
-			self.filelist.descent()
+	def playDisc(self, path):
+		from Screens.DVD import DVDPlayer
+		self.session.openWithCallback(lambda *_args: self.showFolder(), DVDPlayer, dvd_filelist=[path])
+
+	def nextVideo(self):
+		if not config.plugins.mc_vp.continuous.value:
+			return None
+		files = [path for path in self["filelist"].files() if splitext(path)[1].lower() not in DISC]
+		if self.playing not in files or files[-1] == self.playing:
+			return None
+		self.playing = files[files.index(self.playing) + 1]
+		return serviceReference(self.playing)
+
+	def played(self, *_args):
+		if self.history.entries or config.plugins.mc_vp.history.value:
+			self.history.save()
+		self["filelist"].selectPath(self.playing)
+		self.showFolder()
+
+	def continueWatching(self):
+		options = [(f"{splitext(basename(entry['path']))[0]}  ({timeText(entry['position'])}{' / ' + timeText(entry['length']) if entry.get('length') else ''})", self.play, entry["path"], entry["position"]) for entry in self.history.available()]
+		if options:
+			choose(self, _("Continue watching"), options)
 		else:
-			self.showiframe.finishStillPicture()
-			self.session.open(MoviePlayer, self["filelist"].getServiceRef(), slist=None, lastservice=None)
+			self.session.open(MessageBox, _("There is no video that was started."), MessageBox.TYPE_INFO, timeout=4)
 
-	def cover(self):
-		filename = self["filelist"].getName()
-		short = shortname(filename)
-		newshort = short.lower()
-		newshort = newshort.replace(" ", "")
-		movienameserie = sub("e[0-9]{2}", "", newshort.lower())
-		covername = "/hdd/bmcover/" + str(movienameserie) + "/backcover.mvi"
-		if fileExists(covername):
-			self.showiframe.showStillpicture(covername)
-			self.mvion = True
-		else:
-			if self.mvion is True:
-				self.showiframe.showStillpicture("/usr/share/enigma2/black.mvi")
-				self.mvion = False
-
-#	def KeyMenu(self):
-#		if self["filelist"].canDescent():
-#			if self.filelist.getCurrent()[0][1]:
-#				self.currentDirectory = self.filelist.getCurrent()[0][0]
-#				if self.currentDirectory is not None:
-#					foldername = self.currentDirectory.split('/')
-#					foldername = foldername[-2]
-#					self.session.open(MC_FolderOptions,self.currentDirectory, foldername)
-#		return
-
-	def refreshList(self):
-		self.filelist.setSortBy("0.0,%s" % config.plugins.mc_vp_sortmode.value)
-		self.filelist.refresh()
-
-	def keySettings(self):
-		self.session.openWithCallback(self.refreshList, VideoPlayerSettings)
-
-	def Exit(self):
-		directory = self.filelist.getCurrentDirectory()
-		config.plugins.mc_vp.lastDir.value = directory if directory else "/"
-		config.plugins.mc_vp.save()
-		configfile.save()
-		try:
-			remove("/tmp/bmcmovie")
-		except OSError:
-			pass
-		self.showiframe.finishStillPicture()
-		self.close()
-
-
-class VideoPlayerSettings(ConfigListScreen, Screen):
-	if getDesktop(0).size().width() == 1920:
-		skin = """
-			<screen position="160,220" size="800,240" title="Media Center - VideoPlayer Settings" >
-				<widget name="config" position="10,10" size="760,200" />
-			</screen>"""
-	else:
-		skin = """
-			<screen position="160,220" size="400,120" title="Media Center - VideoPlayer Settings" >
-				<widget name="config" position="10,10" size="380,100" />
-			</screen>"""
-
-	def __init__(self, session):
-		Screen.__init__(self, session)
-		self["actions"] = NumberActionMap(["ColorActions", "OkCancelActions"],
-		{
-			"ok": self.keyOK,
-			"green": self.keyOK,
-			"cancel": self.keyCancel,
-			"red": self.keyCancel
-		}, -1)
-		self.list = []
-		self.list.append(getConfigListEntry(_("Play DVD as:"), config.plugins.mc_vp.dvd))
-		self.list.append(getConfigListEntry(_("Filelist Sorting:"), config.plugins.mc_vp_sortmode))
-		ConfigListScreen.__init__(self, self.list, session)
+	# Other keys
 
 	def keyCancel(self):
-		for item in self["config"].list:
-			if len(item) > 1:
-				item[1].cancel()
-		self.close()
+		if self["filelist"].found is not None:
+			self["filelist"].changeDirectory(self["filelist"].directory)
+			self.showFolder()
+		else:
+			self.close()
 
-	def keyOK(self):
-		for item in self["config"].list:
-			if len(item) > 1:
-				item[1].save()
-		configfile.save()
-		self.close()
+	def selectedVideo(self):
+		return None if self["filelist"].isDirectory() else self["filelist"].getPath()
+
+	def keyMenu(self):
+		filelist = self["filelist"]
+		path = self.selectedVideo()
+		options = []
+		if config.plugins.mc_vp.history.value:
+			options.append((_("Continue watching"), self.continueWatching))
+			position = self.history.position(path) if path else 0
+			if position:
+				options.append((_("Continue this video at %s") % timeText(position), self.play, path, position))
+		if filelist.directory:
+			options.append((_("Search in this folder"), self.keySearch))
+		if filelist.files():
+			options.append((_("Search covers for all videos of the folder"), self.askCovers))
+		if path:
+			options.append((_("Delete"), self.keyDelete))
+		options.append((_("Settings"), self.keySettings))
+		choose(self, _("Menu"), options)
+
+	def keySearch(self):
+		self.session.openWithCallback(self.search, VirtualKeyBoard, title=_("Search for a video"), text="")
+
+	def search(self, text):
+		if text and text.strip():
+			background(self, findFiles, self.searched, self["filelist"].directory, VIDEO, text)
+
+	def searched(self, files):
+		if files:
+			self["filelist"].showFound(files)
+			self.showFolder()
+		else:
+			self.session.open(MessageBox, _("Nothing found."), MessageBox.TYPE_INFO, timeout=4)
+
+	def keyDelete(self):
+		path = self.selectedVideo()
+		if path:
+			self.session.openWithCallback(lambda answer: answer and self.delete(path), MessageBox, f"{_('Do you really want to delete this file?')}\n{path}", MessageBox.TYPE_YESNO, default=False)
+
+	def delete(self, path):
+		error = deleteFile(path)
+		if error:
+			self.session.open(MessageBox, f"{_('The file was not deleted.')}\n{error}", MessageBox.TYPE_ERROR)
+			return
+		if self.history.position(path):
+			self.history.remove(path)
+			self.history.save()
+		self["filelist"].refresh()
+		self.showFolder()
+
+	def keySettings(self):
+		from .MC_Settings import MC_Setup
+		self.session.openWithCallback(self.settingsClosed, MC_Setup, "VideoPlayerSettings")
+
+	def settingsClosed(self, *_args):
+		self["filelist"].setSortMode(config.plugins.mc_vp_sortmode.value)
+		self.showFolder()
+
+	def keyPosters(self):
+		files = self["filelist"].files()
+		if files:
+			path = self.selectedVideo()
+			self.session.openWithCallback(self.posterSelected, MC_Posters, files, files.index(path) if path in files else 0)
+
+	def posterSelected(self, path=None, play=False):
+		if path:
+			self["filelist"].selectPath(path)
+			self.showFolder()
+			if play:
+				self.start(path)
+
+	# Information from TMDB
+
+	def keyInformation(self):
+		path = self.selectedVideo()
+		if path:
+			self.session.openWithCallback(self.showFolder, MC_VideoInfo, path)
+
+	def askCovers(self):
+		files = [path for path in self["filelist"].files() if not ownCover(path)]
+		if not files:
+			self.session.open(MessageBox, _("All videos of the folder have a cover."), MessageBox.TYPE_INFO, timeout=4)
+			return
+		count = len(files)
+		self.session.openWithCallback(lambda answer: answer and self.loadCovers(files), MessageBox, ngettext("Search the cover of %d video on TMDB and save it next to the video?", "Search the covers of %d videos on TMDB and save them next to the videos?", count) % count, MessageBox.TYPE_YESNO)
+
+	def loadCovers(self, files):
+		self.coverJob = {"files": files, "index": 0, "found": 0}
+		self.nextCover()
+
+	def nextCover(self):
+		job = self.coverJob
+		if job["index"] >= len(job["files"]):
+			self.showFolder()
+			self.session.open(MessageBox, _("%d of %d covers found. The others can be searched one by one with the yellow key.") % (job["found"], len(job["files"])), MessageBox.TYPE_INFO)
+			return
+		self["currentfolder"].setText(_("Searching for covers: %d of %d") % (job["index"] + 1, len(job["files"])))
+		background(self, self.coverFor, self.coverLoaded, job["files"][job["index"]])
+
+	@staticmethod
+	def coverFor(path):
+		title, year, season, _episode = cleanTitle(splitext(basename(path))[0])
+		hits = tmdbSearch(title, year, bool(season), currentLanguage())
+		if hits is None:
+			return None
+		hit = tmdbSure(hits, title, year, bool(season))
+		if hit:
+			loadInformation(path, hit)
+		return ownCover(path)
+
+	def coverLoaded(self, found):
+		job = self.coverJob
+		if found is None:
+			self.showFolder()
+			self.session.open(MessageBox, _("TMDB does not answer."), MessageBox.TYPE_ERROR, timeout=5)
+			return
+		job["index"] += 1
+		job["found"] += bool(found)
+		self.nextCover()
+
+
+class MC_VideoInfo(Screen, HelpableScreen):
+	"""Information about a video from TMDB, can be saved next to the video."""
+
+	def __init__(self, session, path):
+		Screen.__init__(self, session)
+		HelpableScreen.__init__(self)
+		self.path = path
+		self.setTitle(_("Information"))
+		self["header"] = StaticText(_("Information"))
+		self["title"] = Label()
+		self["details"] = Label()
+		self["text"] = ScrollLabel()
+		self["cover"] = PictureBox()
+		self["key_red"] = StaticText(_("Close"))
+		self["key_green"] = StaticText("")
+		self["key_yellow"] = StaticText(_("Other hits"))
+		self["key_blue"] = StaticText(_("Other title"))
+		self.hits, self.details, self.number = [], None, 0
+		self.searchTitle, self.year, self.season, _episode = cleanTitle(splitext(basename(path))[0])
+		self["actions"] = HelpableActionMap(self, ["MC_MediaActions"], {
+			"cancel": (self.close, _("Close")),
+			"red": (self.close, _("Close")),
+			"ok": (self.keySave, _("Save cover and information")),
+			"green": (self.keySave, _("Save cover and information")),
+			"yellow": (self.keyHits, _("Select another hit")),
+			"blue": (self.keyTitle, _("Search with another title")),
+			"up": (self["text"].pageUp, _("One page up")),
+			"down": (self["text"].pageDown, _("One page down")),
+			"left": (self["text"].pageUp, _("One page up")),
+			"right": (self["text"].pageDown, _("One page down"))
+		}, prio=-1)
+		self.onLayoutFinish.append(self.search)
+
+	def search(self):
+		self["title"].setText(self.searchTitle)
+		self["details"].setText(_("Please wait..."))
+		self["text"].setText("")
+		self["key_green"].setText("")
+		self["cover"].showFile(None)
+		self.details = None
+		background(self, tmdbSearch, self.searched, self.searchTitle, self.year, bool(self.season), currentLanguage())
+
+	def searched(self, hits):
+		self.hits = hits or []
+		if not hits:
+			self["details"].setText(_("TMDB does not answer.") if hits is None else _("Nothing found. The blue key searches with another title."))
+			return
+		sure = tmdbSure(hits, self.searchTitle, self.year, bool(self.season))
+		if sure or len(hits) == 1:
+			self.load(sure or hits[0])
+		else:
+			self["details"].setText(_("Several hits"))
+			self.keyHits()
+
+	def keyHits(self):
+		if self.hits:
+			choose(self, _("Please select"), [(f"{_('Series') if hit['media'] == 'tv' else _('Movie')}: {hit['title']}{f" ({hit['year']})" if hit['year'] else ''}", self.load, hit) for hit in self.hits])
+
+	def keyTitle(self):
+		self.session.openWithCallback(self.titleEntered, VirtualKeyBoard, title=_("Title of the movie or series"), text=self.searchTitle)
+
+	def titleEntered(self, title):
+		if title and title.strip():
+			self.searchTitle, self.year = title.strip(), ""
+			self.search()
+
+	def load(self, hit):
+		self["details"].setText(_("Please wait..."))
+		self.number += 1
+		number = self.number
+
+		def job():
+			details = tmdbDetails(hit, currentLanguage())
+			return details, tmdbPoster(details, "w500", TMPDIR, f"poster{number % 5}")
+
+		background(self, job, lambda result: number == self.number and self.showHit(result))
+
+	def showHit(self, result):
+		if not result:
+			self["details"].setText(_("TMDB does not answer."))
+			return
+		self.details, poster = result
+		details = self.details
+		self["title"].setText(details["title"])
+		parts = [details["date"], ", ".join(details["genres"]), _("%d min.") % details["runtime"] if details["runtime"] else "", f"TMDB {details['rating']}" if details["rating"] else ""]
+		self["details"].setText("   ".join(filter(None, parts)))
+		self["text"].setText(details["overview"] or _("There is no description."))
+		self["cover"].showFile(poster)
+		self["key_green"].setText(_("Save"))
+
+	def keySave(self):
+		if not self.details:
+			return
+		if ownCover(self.path) or any(isfile(splitext(self.path)[0] + extension) for extension in (".eit", ".txt")):
+			self.session.openWithCallback(lambda answer: answer and self.save(), MessageBox, _("The video already has a cover or information. Overwrite it?"), MessageBox.TYPE_YESNO)
+		else:
+			self.save()
+
+	def save(self):
+		path, details = self.path, self.details
+		self["details"].setText(_("Please wait..."))
+
+		def job():
+			base = splitext(path)[0]
+			cover = not details["poster"] or bool(tmdbPoster(details, config.plugins.mc_vp.themoviedb_coversize.value, dirname(path), basename(base)))
+			return saveInformation(path, details) and cover
+
+		background(self, job, self.saved)
+
+	def saved(self, result):
+		if result:
+			self.close()
+		else:
+			self["details"].setText("")
+			self.session.open(MessageBox, _("Cover or information could not be saved."), MessageBox.TYPE_ERROR)
+
+
+class MC_Posters(Screen, HelpableScreen):
+	"""The videos of a folder with their covers, two rows with six videos each."""
+
+	COLUMNS, ROWS = 6, 2
+
+	def __init__(self, session, files, index):
+		Screen.__init__(self, session)
+		HelpableScreen.__init__(self)
+		self.setTitle(_("Video Player"))
+		self["header"] = StaticText(_("Covers"))
+		self.files = files
+		self.index = index
+		self.page = None
+		self.count = self.COLUMNS * self.ROWS
+		for number in range(self.count):
+			self[f"cover{number}"] = Pixmap()
+			self[f"name{number}"] = Label()
+		self["frame"] = Label()
+		self["currentfolder"] = Label()
+		self["key_red"] = StaticText(_("Close"))
+		self["key_yellow"] = StaticText(_("Information"))
+		self["actions"] = HelpableActionMap(self, ["MC_MediaActions"], {
+			"ok": (self.keyOk, _("Play the video")),
+			"cancel": (self.keyCancel, _("Back to the list")),
+			"red": (self.keyCancel, _("Back to the list")),
+			"yellow": (self.keyInformation, _("Search information and cover on the Internet")),
+			"info": (self.keyInformation, _("Search information and cover on the Internet")),
+			"left": (lambda: self.move(-1), _("Previous video")),
+			"right": (lambda: self.move(1), _("Next video")),
+			"up": (lambda: self.move(-self.COLUMNS), _("Move up")),
+			"down": (lambda: self.move(self.COLUMNS), _("Move down")),
+			"channelup": (lambda: self.move(-self.count), _("One page up")),
+			"channeldown": (lambda: self.move(self.count), _("One page down"))
+		}, prio=-1)
+		self.onLayoutFinish.append(self.started)
+
+	def started(self):
+		size = self["cover0"].instance.size()
+		self.loader = TileLoader(self, size.width(), size.height(), self.showCover)
+		self.update()
+
+	def showCover(self, number, pixmap):
+		self[f"cover{number}"].instance.setPixmap(pixmap)
+
+	def move(self, step):
+		last = len(self.files) - 1
+		if abs(step) == 1:
+			self.index = (self.index + step) % len(self.files)
+		else:
+			self.index = min(max(self.index + step, 0), last)
+		self.update()
+
+	def update(self):
+		page, place = divmod(self.index, self.count)
+		if page != self.page:
+			self.page = page
+			files = self.files[page * self.count:(page + 1) * self.count]
+			jobs = []
+			for number in range(self.count):
+				path = files[number] if number < len(files) else None
+				self[f"name{number}"].setText(splitext(basename(path))[0] if path else "")
+				self[f"cover{number}"].setVisible(bool(path))
+				if path:
+					self.showCover(number, None)
+					jobs.append((number, coverOf(path) or join(IMAGES, "no_cover.png")))
+			self.loader.load(jobs)
+		position = self[f"cover{place}"].instance.position()
+		border = (self["frame"].instance.size().width() - self[f"cover{place}"].instance.size().width()) // 2
+		self["frame"].move(position.x() - border, position.y() - border)
+		self["currentfolder"].setText(f"{self.index + 1} / {len(self.files)}   {splitext(basename(self.files[self.index]))[0]}")
+
+	def keyOk(self):
+		self.close(self.files[self.index], True)
+
+	def keyCancel(self):
+		self.close(self.files[self.index], False)
+
+	def keyInformation(self):
+		self.session.openWithCallback(self.informationClosed, MC_VideoInfo, self.files[self.index])
+
+	def informationClosed(self, *_args):
+		self.page = None
+		self.update()

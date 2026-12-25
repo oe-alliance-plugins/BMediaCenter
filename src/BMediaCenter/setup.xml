@@ -1,16 +1,45 @@
 <setupxml>
+	<setup key="MC_Settings" title="Media Center Settings">
+		<item level="0" text="Show in the main menu" description="The entry in the main menu changes after a restart of the GUI.">config.plugins.mc_globalsettings.showinmainmenu</item>
+		<item level="0" text="Show in the extensions menu" description="The entry in the extensions menu changes after a restart of the GUI.">config.plugins.mc_globalsettings.showinextmenu</item>
+		<item level="0" text="Ask for the PIN" description="Opens the media center only with the PIN that is set in the parental control of the receiver.">config.plugins.mc_globalsettings.pin</item>
+		<item level="0" text="Use UPnP servers" description="Shows the media servers of the network in /media/upnp. Needs the program djmount, which is installed if it is missing.">config.plugins.mc_globalsettings.upnp_enable</item>
+	</setup>
+	<setup key="AudioPlayerSettings" title="Audio Player Settings">
+		<item level="0" text="Sort files by" description="Order of the files in the list. The number of a track is taken as a number.">config.plugins.mc_ap_sortmode</item>
+		<item level="0" text="Repeat" description="What is played after the end of a title. Off: up to the end of the folder or playlist.">config.plugins.mc_ap.repeat</item>
+		<item level="0" text="Shuffle" description="Plays the titles of the folder or playlist in random order.">config.plugins.mc_ap.shuffle</item>
+		<item level="0" text="Search covers on the Internet" description="Only if the title has no cover of its own. Artist and title are sent to iTunes and Deezer.">config.plugins.mc_ap.onlinecover</item>
+		<item level="0" text="Search lyrics on the Internet" description="Only if the title has no lyrics of its own. Artist and title are sent to lrclib.net when the lyrics are opened.">config.plugins.mc_ap.onlinelyrics</item>
+		<item level="0" text="Screensaver" description="Shows pictures in full size while music is playing.">config.plugins.mc_ap.showJpg</item>
+		<if conditional="config.plugins.mc_ap.showJpg.value">
+			<item level="0" text="Start and change after (sec.)" description="Time without a key until the screensaver starts, also the time for each picture.">config.plugins.mc_ap.jpg_delay</item>
+			<item level="0" text="Pictures" description="Own pictures: put them as JPG or PNG into a folder below /hdd/saver.">config.plugins.mc_ap.whichjpg</item>
+		</if>
+	</setup>
+	<setup key="VideoPlayerSettings" title="Video Player Settings">
+		<item level="0" text="Sort files by" description="Order of the files in the list. The number of an episode is taken as a number.">config.plugins.mc_vp_sortmode</item>
+		<item level="0" text="Play the next video of the folder" description="Goes on with the next video at the end of a video. Off: back to the list.">config.plugins.mc_vp.continuous</item>
+		<item level="0" text="Remember started videos" description="Lists videos that were not watched to the end in the menu under 'Continue watching'.">config.plugins.mc_vp.history</item>
+		<item level="0" text="Play DVD images as" description="How ISO and IMG files are played.">config.plugins.mc_vp.dvd</item>
+		<item level="0" text="Size of the covers" description="Size in which covers are loaded from TMDB and saved next to the video.">config.plugins.mc_vp.themoviedb_coversize</item>
+	</setup>
 	<setup key="MC_PicSetup" title="Picture Settings">
-		<item level="0" text="Slideshow Interval (sec.)" description="Slideshow Interval (sec.)">config.plugins.mc_pp.slidetime</item>
-		<item level="0" text="Scaling Mode" description="Scaling Mode">config.plugins.mc_pp.resize</item>
-		<item level="0" text="Cache Thumbnails" description="Cache Thumbnails">config.plugins.mc_pp.cache</item>
-		<item level="0" text="Thumbnail Width" description="Thumbnail Width">config.plugins.mc_pp.ThumbWidth</item>
-		<item level="0" text="Thumbnail Height" description="Thumbnail Height">config.plugins.mc_pp.ThumbHeight</item>
-		<item level="0" text="show Infoline" description="show Infoline">config.plugins.mc_pp.infoline</item>
-		<item level="0" text="Frame size in full view" description="Frame size in full view">config.plugins.mc_pp.framesize</item>
-		<item level="0" text="slide picture in loop" description="slide picture in loop">config.plugins.mc_pp.loop</item>
-		<item level="0" text="backgroundcolor" description="backgroundcolor">config.plugins.mc_pp.bgcolor</item>
-		<item level="0" text="textcolor" description="textcolor">config.plugins.mc_pp.textcolor</item>
-		<item level="0" text="Music" description="Music">config.plugins.mc_pp.musicenable</item>
-		<item level="0" text="Select music" description="Select music" conditional="config.plugins.mc_pp.musicenable.value">config.plugins.mc_pp.music</item>
+		<item level="0" text="Sort files by" description="Order of the pictures in the list and in the slide show.">config.plugins.mc_pp_sortmode</item>
+		<item level="0" text="Slideshow Interval (sec.)" description="Time for each picture of the slide show.">config.plugins.mc_pp.slidetime</item>
+		<item level="0" text="slide picture in loop" description="Starts again with the first picture after the last one.">config.plugins.mc_pp.loop</item>
+		<item level="0" text="Music" description="Plays music during the slide show.">config.plugins.mc_pp.musicenable</item>
+		<if conditional="config.plugins.mc_pp.musicenable.value">
+			<item level="0" text="Select music" description="Press OK to select a title or a playlist.">config.plugins.mc_pp.music</item>
+		</if>
+		<item level="0" text="Turn pictures" description="Turns pictures as the camera has noted it in the Exif data. The yellow key turns a picture by hand.">config.plugins.mc_pp.rotate</item>
+		<item level="0" text="Scaling Mode" description="'better' needs more time for each picture.">config.plugins.mc_pp.resize</item>
+		<item level="0" text="Cache Thumbnails" description="Saves the thumbnails next to the pictures, in the folder .Thumbnails.">config.plugins.mc_pp.cache</item>
+		<item level="0" text="Thumbnail Width" description="Width of the thumbnails.">config.plugins.mc_pp.ThumbWidth</item>
+		<item level="0" text="Thumbnail Height" description="Height of the thumbnails.">config.plugins.mc_pp.ThumbHeight</item>
+		<item level="0" text="show Infoline" description="Shows number and name of the picture in full size.">config.plugins.mc_pp.infoline</item>
+		<item level="0" text="Frame size in full view" description="Free space around a picture in full size.">config.plugins.mc_pp.framesize</item>
+		<item level="0" text="backgroundcolor" description="Color behind the pictures.">config.plugins.mc_pp.bgcolor</item>
+		<item level="0" text="textcolor" description="Color of the names of the pictures.">config.plugins.mc_pp.textcolor</item>
 	</setup>
 </setupxml>
