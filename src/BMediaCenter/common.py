@@ -1,6 +1,7 @@
 # Shared by all screens: paths, skin, lists, pictures, background jobs.
 from os import listdir, makedirs, remove, scandir, sep, walk
 from os.path import basename, dirname, getmtime, isdir, isfile, join, normpath, splitext
+from urllib.parse import unquote, urlsplit
 
 from enigma import BT_KEEP_ASPECT_RATIO, BT_SCALE, RT_HALIGN_LEFT, RT_VALIGN_CENTER, eListboxPythonMultiContent, ePicLoad, eServiceReference, gFont, getDesktop
 from skin import domScreens, loadSkin
@@ -17,11 +18,12 @@ from Tools.LoadPixmap import LoadPixmap
 
 from . import PLUGINPATH, _
 from . import settings  # noqa: F401 pylint: disable=unused-import # defines the settings before a screen uses them
+from .servers import Downloads, network
+from .upnp import FOLDER, SERVERS, isRemote
 
 SKINPATH = join(PLUGINPATH, "skins/defaultHD/")
 IMAGES = join(SKINPATH, "images/")
 TMPDIR = "/tmp/bmediacenter/"
-DJMOUNT = "/usr/bin/djmount"
 
 AUDIO = frozenset((".mp3", ".mp2", ".m4a", ".m2a", ".mka", ".flac", ".ogg", ".oga", ".opus", ".wav", ".wave", ".wma", ".wv", ".ra", ".ac3", ".aac", ".ape", ".dts"))
 PLAYLIST = frozenset((".m3u", ".m3u8", ".pls", ".e2pls"))
@@ -31,6 +33,8 @@ VIDEO = frozenset((".ts", ".trp", ".m2ts", ".mts", ".mkv", ".mp4", ".m4v", ".mov
 HIDDEN = frozenset(("bin", "boot", "dev", "dev.static", "etc", "lib", "lib64", "proc", "ram", "root", "run", "sbin", "sys", "tmp", "usr", "var"))  # In the root directory
 ICON_NAMES = ((AUDIO, "music"), (PLAYLIST, "playlist"), (PICTURE, "picture"), (VIDEO, "movie"))
 MAX_FOUND = 1000
+
+downloads = Downloads(TMPDIR)
 
 
 def scale(value):  # The sizes in the code are meant for FHD as in the skin.
@@ -79,12 +83,46 @@ def choose(screen, title, options):
 	screen.session.openWithCallback(lambda answer: answer and answer[1](*answer[2:]), ChoiceBox, title=title, list=options)
 
 
+def localFile(path):
+	"""The file itself or the loaded copy of a file of a media server, None if there is none."""
+	return downloads.local(path) if isRemote(path) else path
+
+
+def typeOf(path):
+	"""music, playlist, picture, movie or nothing"""
+	if isRemote(path):
+		return network.kind(path)
+	extension = splitext(path)[1].lower()
+	return next((name for extensions, name in ICON_NAMES if extension in extensions), "")
+
+
+def typesOf(extensions):
+	return {name for known, name in ICON_NAMES if known & extensions}
+
+
+def titleOf(path):
+	"""The name of a file, for a file of a media server its title: the address says nothing."""
+	if isRemote(path):
+		return network.title(path) or unquote(basename(urlsplit(path).path)) or path
+	return basename(path)
+
+
+def nameOf(path):
+	"""The title without the extension"""
+	title = titleOf(path)
+	base, extension = splitext(title)
+	return base if not isRemote(path) or any(extension.lower() in extensions for extensions, _name in ICON_NAMES) else title
+
+
 def serviceReference(path):
 	"""For a file, an address or a line of an e2pls playlist."""
 	if path[:1].isdigit() and path.count(":") >= 10 and "://" not in path.split(":", 1)[0]:
 		return eServiceReference(path)
 	extension = splitext(path)[1].lower() if path.startswith("/") else ""
-	return eServiceReference({".ts": 1, ".trp": 1, ".m2ts": 3, ".mts": 3}.get(extension, 4097), 0, path)
+	reference = eServiceReference({".ts": 1, ".trp": 1, ".m2ts": 3, ".mts": 3}.get(extension, 4097), 0, path)
+	if isRemote(path):
+		reference.setName(titleOf(path))
+	return reference
 
 
 def sortKey(mode):
@@ -143,6 +181,8 @@ def scanDirectory(directory, extensions, sortMode="0.0"):
 
 def findFiles(directory, extensions, text=""):
 	"""All files below the directory whose name contains all the words."""
+	if isRemote(directory):
+		return network.find(directory, typesOf(extensions), text, MAX_FOUND)
 	words, found = text.casefold().split(), []
 	for root, directories, files in walk(directory):
 		directories[:] = sorted((name for name in directories if visible(root, name)), key=naturalKey)
@@ -228,10 +268,14 @@ class ListBase(MenuList):
 
 
 class MediaList(ListBase):
-	"""Directories and files. Used instead of the FileList of enigma2, which differs between the images."""
+	"""Directories and files. Used instead of the FileList of enigma2, which differs between the images.
+	With a screen also the media servers of the network: its showFolder() is called when a folder has been loaded."""
 
-	def __init__(self, directory, extensions, sortMode="0.0"):
+	def __init__(self, directory, extensions, sortMode="0.0", screen=None):
 		ListBase.__init__(self)
+		self.screen = screen
+		self.trail = []  # [path, entries] of the open folders of a media server, the first one is the list of the servers.
+		self.status = ""
 		self.extensions = extensions
 		self.sortMode = sortMode
 		self.directory = None
@@ -239,14 +283,16 @@ class MediaList(ListBase):
 		self.changeDirectory(directory if directory and isdir(directory) else None)
 
 	def iconName(self, data):
-		if data[1]:
-			return "directory"
-		extension = splitext(data[0])[1].lower()
-		return next((name for extensions, name in ICON_NAMES if extension in extensions), "")
+		return "directory" if data[1] else typeOf(data[0])
 
 	def changeDirectory(self, directory, select=None):
 		"""None: list of the drives"""
 		self.found = None
+		self.status = ""
+		if isRemote(directory):
+			self.openFolder(directory, select)
+			return
+		self.trail = []
 		self.directory = join(normpath(directory), "") if directory else None
 		if self.directory is None:
 			drives = {}
@@ -255,22 +301,104 @@ class MediaList(ListBase):
 					drives.setdefault(join(normpath(partition.mountpoint), ""), partition.description or partition.mountpoint)
 			drives.setdefault(sep, _("Internal flash"))
 			entries = [((path, True, name), name) for path, name in sorted(drives.items(), key=lambda drive: drive[1].casefold())]
+			if self.screen and config.plugins.mc_globalsettings.upnp_enable.value:
+				entries.append(((SERVERS, True, _("Media servers")), _("Media servers")))
 		else:
 			isDrive = self.directory == sep or self.directory in self.mountPoints()
 			entries = [((None, True, ""), f"<{_('List of storage devices')}>") if isDrive else ((join(dirname(normpath(self.directory)), ""), True, ""), f"<{_('Parent directory')}>")]
 			directories, files = scanDirectory(self.directory, self.extensions, self.sortMode)
 			entries += [(entry[:3], entry[2]) for entry in directories + files]
-		index = next((index for index, entry in enumerate(entries) if select and entry[0][0] == select), 0)
-		self.setEntries(entries, index)
+		self.showEntries(entries, select)
+
+	def showEntries(self, entries, select=None):
+		self.setEntries(entries, next((index for index, entry in enumerate(entries) if select and entry[0][0] == select), 0))
+
+	# Media servers
+
+	def openFolder(self, directory, select=None):
+		"""A folder of a media server or the list of the servers"""
+		known = [folder[0] for folder in self.trail]
+		if directory in known:  # Back to a folder that is still open
+			del self.trail[known.index(directory) + 1:]
+		else:
+			self.trail.append([directory, None])
+		folder = self.trail[-1]
+		self.directory = directory
+		if directory == SERVERS:
+			network.search(self.serversChanged)
+			self.showServers(select)
+		elif folder[1] is None:
+			self.status = _("Please wait...")
+			self.showRemote(folder)
+			background(self.screen, network.load, lambda entries: self.folderLoaded(folder, select, entries), directory)
+		else:
+			self.showRemote(folder, select)
+
+	def folderLoaded(self, folder, select, entries):
+		folder[1] = entries
+		if self.trail and self.trail[-1] is folder:  # Otherwise the user has already left it.
+			self.status = "" if entries is not None else _("The media server does not answer.")
+			if self.found is None:
+				self.showRemote(folder, select)
+			self.screen.showFolder()
+
+	def showRemote(self, folder, select=None):
+		loaded, kinds = folder[1] or [], typesOf(self.extensions)
+		folders = [entry for entry in loaded if entry.kind == FOLDER]
+		files = [entry for entry in loaded if entry.kind in kinds and splitext(entry.title)[1].lower() not in DISC]
+		if self.sortMode != "0.0":  # The order of the server: it knows the number of a track.
+			key = {"1": lambda entry: entry.date, "2": lambda entry: entry.size}.get(self.sortMode[0], lambda entry: naturalKey(entry.title))
+			files.sort(key=key, reverse=self.sortMode.endswith(".1"))
+		entries = [((self.trail[-2][0], True, ""), f"<{_('Parent directory')}>")]
+		entries += [((entry.url, entry.kind == FOLDER, entry.title), entry.title) for entry in folders + files]
+		self.showEntries(entries, select)
+
+	def showServers(self, select=None):
+		servers = sorted(network.servers.items(), key=lambda server: server[1].name.casefold())
+		if network.searching:
+			self.status = _("Please wait...")
+		else:
+			self.status = "" if servers else _("No media server was found.")
+		entries = [((None, True, ""), f"<{_('List of storage devices')}>")]
+		self.showEntries(entries + [((path, True, server.name), server.name) for path, server in servers], select)
+
+	def serversChanged(self):
+		if self.directory == SERVERS and not getattr(self.screen, "isClosed", False):
+			self.showServers(self.getPath())
+			self.screen.showFolder()
+
+	def location(self):
+		"""What is shown, as text for the user"""
+		if self.found is not None:
+			return _("Search result")
+		if not isRemote(self.directory):
+			return self.directory or _("List of storage devices")
+		names = [network.folderName(folder[0]) for folder in self.trail[1:]] or [_("Media servers")]
+		return f"{names[-1]}: {self.status}" if self.status else " / ".join(names)
+
+	def canSearch(self):
+		return bool(self.directory) and self.directory != SERVERS
+
+	def saveDirectory(self, setting):
+		if not isRemote(self.directory):  # The server may be off the next time.
+			setting.value = self.directory or sep
+			setting.save()
+
+	# Search and selection
 
 	def mountPoints(self):
 		return {join(normpath(partition.mountpoint), "") for partition in harddiskmanager.getMountedPartitions() if partition.mountpoint}
 
 	def showFound(self, paths):
 		entries = [((self.directory, True, ""), f"<{_('Close search')}>")]
-		entries += [((path, False, basename(path)), f"{basename(path)}  ({basename(dirname(path))})") for path in paths]
+		entries += [((path, False, titleOf(path)), self.foundText(path)) for path in paths]
 		self.setEntries(entries, 1)
 		self.found = paths
+
+	def foundText(self, path):
+		tags = network.tags(path)
+		addition = tags.get("album") or tags.get("artist") if isRemote(path) else basename(dirname(path))
+		return f"{titleOf(path)}  ({addition})" if addition else titleOf(path)
 
 	def setSortMode(self, sortMode):
 		if sortMode != self.sortMode:
@@ -280,7 +408,7 @@ class MediaList(ListBase):
 	def refresh(self):
 		if self.found is not None:
 			index = self.getSelectedIndex()
-			self.showFound([path for path in self.found if isfile(path)])
+			self.showFound([path for path in self.found if isRemote(path) or isfile(path)])
 			self.moveToIndex(min(index, len(self.list) - 1))
 			return
 		index = self.getSelectedIndex()
@@ -321,13 +449,14 @@ class MediaList(ListBase):
 
 
 class PictureBox(Pixmap):
-	"""Shows a picture file, scaled to the size of the widget. Without a file: the picture given in the skin."""
+	"""Shows a picture file or one of a media server, scaled to the size of the widget. Without one: the picture given in the skin."""
 
 	def __init__(self, color="#ff000000"):  # Transparent
 		Pixmap.__init__(self)
 		self.color = color
 		self.default = None
 		self.path = None
+		self.address = None
 		self.wanted = None
 		self.shown = None  # (path, time) of the picture on the screen
 		self.loader = ePicLoad()
@@ -343,15 +472,28 @@ class PictureBox(Pixmap):
 		result = Pixmap.applySkin(self, desktop, screen)
 		size = self.instance.size()
 		self.loader.setPara((size.width(), size.height(), 1, 1, False, 1, self.color, 1))
-		self.showFile(self.wanted)
+		self.showLocal(self.wanted)
 		return result
 
 	def preWidgetRemove(self, _instance):
 		if self.loader:
 			self.loader.PictureData.get().remove(self.decoded)
 			self.loader = None
+			self.address = None
 
 	def showFile(self, path):
+		self.address = path if isRemote(path) else None
+		if self.address and not downloads.local(path):
+			self.showLocal(None)
+			downloads.load(path, self.loaded)
+		else:
+			self.showLocal(localFile(path))
+
+	def loaded(self, address, path):
+		if address == self.address:
+			self.showLocal(path)
+
+	def showLocal(self, path):
 		self.wanted = path = path if path and isfile(path) else self.default
 		if not self.instance or not self.loader or self.decoding:  # A running job is followed by the wanted picture.
 			return
@@ -370,7 +512,7 @@ class PictureBox(Pixmap):
 		if self.wanted == self.default:
 			self.clear()
 		else:  # Damaged file
-			self.showFile(None)
+			self.showLocal(None)
 
 	def clear(self):
 		self.instance.setPixmap(None)  # Frees the memory of the last picture.
@@ -382,7 +524,7 @@ class PictureBox(Pixmap):
 			return
 		pixmap = self.loader.getData()  # Has to be fetched in any case, otherwise the next job is refused.
 		if self.path != self.wanted:
-			self.showFile(self.wanted)
+			self.showLocal(self.wanted)
 		elif pixmap is not None:
 			self.shown = self.state
 			self.instance.setPixmap(pixmap)
@@ -399,7 +541,8 @@ class TileLoader:
 		self.thumbnails = thumbnails
 		self.waiting = []
 		self.page = 0
-		self.job = None
+		self.job = None  # (page, number, path)
+		self.decoding = False
 		self.loader = ePicLoad()
 		self.loader.PictureData.get().append(self.decoded)
 		self.loader.setPara((width, height, 1, 1, int(cache), int(better), color, int(turn)))
@@ -408,21 +551,42 @@ class TileLoader:
 	def load(self, jobs):  # (number, path)
 		self.page += 1
 		self.waiting = list(jobs)
+		if not self.decoding:  # Do not wait for a picture of the last page that is still being loaded from a server.
+			self.job = None
 		self.loadNext()
 
 	def loadNext(self):
 		while self.waiting and not self.job:
 			number, path = self.waiting.pop(0)
-			start = self.loader.getThumbnail if self.thumbnails else self.loader.startDecode
-			if start(path) == 0:
-				self.job = (self.page, number)
-			else:
+			self.job = (self.page, number, path)
+			if isRemote(path):
+				downloads.load(path, self.loaded)
+				for _number, following in self.waiting[:downloads.PARALLEL - 1]:
+					if isRemote(following):
+						downloads.load(following)
+			elif not self.decode(path, self.thumbnails):
 				self.show(number, None)
+
+	def loaded(self, address, path):
+		if self.loader and self.job and not self.decoding and self.job[2] == address:
+			number = self.job[1]
+			if not path or not self.decode(path):
+				self.job = None
+				self.show(number, None)
+				self.loadNext()
+
+	def decode(self, path, thumbnail=False):  # A thumbnail is saved next to the picture.
+		self.decoding = (self.loader.getThumbnail if thumbnail else self.loader.startDecode)(path) == 0
+		if not self.decoding:
+			self.job = None
+		return self.decoding
 
 	def decoded(self, _info=None):
 		if self.loader:
 			pixmap = self.loader.getData()
-			(page, number), self.job = self.job, None
+			page, number, _path = self.job
+			self.job = None
+			self.decoding = False
 			if page == self.page:
 				self.show(number, pixmap)
 			self.loadNext()

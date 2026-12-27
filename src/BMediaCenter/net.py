@@ -36,7 +36,7 @@ def pictureType(data):
 	return "webp" if data[:4] == b"RIFF" and data[8:12] == b"WEBP" else None
 
 
-def loadPicture(url, directory, name):
+def loadPicture(url, directory, name, maxSize=MAX_PICTURE):
 	"""Saves the picture and returns its path. The extension follows the content, not the address."""
 	if not url or not url.startswith(("http://", "https://")):
 		return None
@@ -46,7 +46,7 @@ def loadPicture(url, directory, name):
 			response.raise_for_status()
 			for chunk in response.iter_content(65536):
 				data += chunk
-				if len(data) > MAX_PICTURE:
+				if len(data) > maxSize:
 					return None
 		extension = pictureType(data)
 		if not extension:

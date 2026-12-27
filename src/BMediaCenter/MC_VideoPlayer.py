@@ -18,9 +18,11 @@ from Screens.Screen import Screen
 from Screens.VirtualKeyBoard import VirtualKeyBoard
 
 from . import _, ngettext
-from .common import DISC, IMAGES, TMPDIR, VIDEO, MediaList, PictureBox, TileLoader, background, choose, deleteFile, findFiles, serviceReference
+from .common import DISC, IMAGES, TMPDIR, VIDEO, MediaList, PictureBox, TileLoader, background, choose, deleteFile, findFiles, nameOf, serviceReference, titleOf
 from .net import cleanTitle, tmdbDetails, tmdbPoster, tmdbSearch, tmdbSure
+from .servers import network
 from .store import History
+from .upnp import MOVIE, isRemote
 
 try:
 	from Tools.EITFile import EITFile
@@ -32,6 +34,8 @@ COVERS = (".jpg", ".png", ".jpeg", ".webp")
 
 def coverOf(path):
 	"""Cover of a video or of a folder"""
+	if isRemote(path):
+		return network.cover(path) or None
 	if isdir(path):
 		names = [join(path, name) for name in ("folder.jpg", "poster.jpg", "cover.jpg", "folder.png", "poster.png")]
 	else:
@@ -125,7 +129,7 @@ class MoviePlayer(CoreMoviePlayer):  # The name selects the skin and the summary
 
 	def remember(self, finished=False):
 		path = self.cur_service.getPath() if self.cur_service else ""
-		if not self.history or not path.startswith("/"):
+		if not self.history or not (path.startswith("/") or isRemote(path)):
 			return
 		if finished:
 			self.history.remove(path)
@@ -134,7 +138,7 @@ class MoviePlayer(CoreMoviePlayer):  # The name selects the skin and the summary
 		position = seekable and seekable.getPlayPosition()
 		length = seekable and seekable.getLength()
 		if position and not position[0] and position[1] > 0:
-			self.history.update(path, position[1] // 90000, length[1] // 90000 if length and not length[0] else 0)
+			self.history.update(path, position[1] // 90000, length[1] // 90000 if length and not length[0] else 0, titleOf(path) if isRemote(path) else "")
 
 	def leavePlayer(self):
 		self.remember()
@@ -161,7 +165,10 @@ class MC_VideoPlayer(Screen, HelpableScreen):
 		self.setTitle(_("Video Player"))
 		self["header"] = StaticText(_("Video Player"))
 		self.history = History()
-		self["filelist"] = MediaList(config.plugins.mc_vp.lastDir.value, VIDEO, config.plugins.mc_vp_sortmode.value)
+		for entry in self.history.entries:
+			if isRemote(entry["path"]):
+				network.addFile(entry["path"], entry.get("title", ""), MOVIE)
+		self["filelist"] = MediaList(config.plugins.mc_vp.lastDir.value, VIDEO, config.plugins.mc_vp_sortmode.value, self)
 		self["currentfolder"] = Label()
 		self["cover"] = PictureBox()
 		self["resume"] = Label()
@@ -193,12 +200,10 @@ class MC_VideoPlayer(Screen, HelpableScreen):
 
 	def finished(self):
 		self.timer.stop()
-		config.plugins.mc_vp.lastDir.value = self["filelist"].directory or "/"
-		config.plugins.mc_vp.lastDir.save()
+		self["filelist"].saveDirectory(config.plugins.mc_vp.lastDir)
 
 	def showFolder(self):
-		filelist = self["filelist"]
-		self["currentfolder"].setText(_("Search result") if filelist.found is not None else filelist.directory or _("List of storage devices"))
+		self["currentfolder"].setText(self["filelist"].location())
 		self.selectionChanged()
 
 	def selectionChanged(self):
@@ -209,7 +214,7 @@ class MC_VideoPlayer(Screen, HelpableScreen):
 		path = filelist.getPath()
 		video = bool(path) and not filelist.isDirectory()
 		self["cover"].showFile(coverOf(path) if path and not filelist.isParent() else None)
-		self["Service"].newService(serviceReference(path) if video else None)
+		self["Service"].newService(serviceReference(path) if video and not isRemote(path) else None)
 		position = self.history.position(path) if video and config.plugins.mc_vp.history.value else 0
 		self["resume"].setText(_("Watched up to %s") % timeText(position) if position else "")
 
@@ -219,7 +224,7 @@ class MC_VideoPlayer(Screen, HelpableScreen):
 		filelist = self["filelist"]
 		path = filelist.getPath()
 		if filelist.isDirectory():
-			disc = None if filelist.isParent() or config.plugins.mc_vp.dvd.value != "dvd" else discOf(path)
+			disc = None if filelist.isParent() or isRemote(path) or config.plugins.mc_vp.dvd.value != "dvd" else discOf(path)
 			if disc:
 				self.playDisc(disc)
 			else:
@@ -262,7 +267,7 @@ class MC_VideoPlayer(Screen, HelpableScreen):
 		self.showFolder()
 
 	def continueWatching(self):
-		options = [(f"{splitext(basename(entry['path']))[0]}  ({timeText(entry['position'])}{' / ' + timeText(entry['length']) if entry.get('length') else ''})", self.play, entry["path"], entry["position"]) for entry in self.history.available()]
+		options = [(f"{nameOf(entry['path'])}  ({timeText(entry['position'])}{' / ' + timeText(entry['length']) if entry.get('length') else ''})", self.play, entry["path"], entry["position"]) for entry in self.history.available()]
 		if options:
 			choose(self, _("Continue watching"), options)
 		else:
@@ -289,11 +294,11 @@ class MC_VideoPlayer(Screen, HelpableScreen):
 			position = self.history.position(path) if path else 0
 			if position:
 				options.append((_("Continue this video at %s") % timeText(position), self.play, path, position))
-		if filelist.directory:
+		if filelist.canSearch():
 			options.append((_("Search in this folder"), self.keySearch))
-		if filelist.files():
+		if filelist.files() and not isRemote(filelist.directory):
 			options.append((_("Search covers for all videos of the folder"), self.askCovers))
-		if path:
+		if path and not isRemote(path):
 			options.append((_("Delete"), self.keyDelete))
 		options.append((_("Settings"), self.keySettings))
 		choose(self, _("Menu"), options)
@@ -303,18 +308,21 @@ class MC_VideoPlayer(Screen, HelpableScreen):
 
 	def search(self, text):
 		if text and text.strip():
+			self["currentfolder"].setText(_("Please wait..."))
 			background(self, findFiles, self.searched, self["filelist"].directory, VIDEO, text)
 
 	def searched(self, files):
 		if files:
 			self["filelist"].showFound(files)
-			self.showFolder()
-		else:
+		self.showFolder()
+		if not files:
 			self.session.open(MessageBox, _("Nothing found."), MessageBox.TYPE_INFO, timeout=4)
 
 	def keyDelete(self):
 		path = self.selectedVideo()
-		if path:
+		if isRemote(path):
+			self.session.open(MessageBox, _("Files of a media server cannot be deleted."), MessageBox.TYPE_INFO, timeout=4)
+		elif path:
 			self.session.openWithCallback(lambda answer: answer and self.delete(path), MessageBox, f"{_('Do you really want to delete this file?')}\n{path}", MessageBox.TYPE_YESNO, default=False)
 
 	def delete(self, path):
@@ -400,7 +408,7 @@ class MC_VideoPlayer(Screen, HelpableScreen):
 
 
 class MC_VideoInfo(Screen, HelpableScreen):
-	"""Information about a video from TMDB, can be saved next to the video."""
+	"""Information about a video from TMDB, can be saved next to the video if it is not on a media server."""
 
 	def __init__(self, session, path):
 		Screen.__init__(self, session)
@@ -417,7 +425,7 @@ class MC_VideoInfo(Screen, HelpableScreen):
 		self["key_yellow"] = StaticText(_("Other hits"))
 		self["key_blue"] = StaticText(_("Other title"))
 		self.hits, self.details, self.number = [], None, 0
-		self.searchTitle, self.year, self.season, _episode = cleanTitle(splitext(basename(path))[0])
+		self.searchTitle, self.year, self.season, _episode = cleanTitle(nameOf(path))
 		self["actions"] = HelpableActionMap(self, ["MC_MediaActions"], {
 			"cancel": (self.close, _("Close")),
 			"red": (self.close, _("Close")),
@@ -487,10 +495,10 @@ class MC_VideoInfo(Screen, HelpableScreen):
 		self["details"].setText("   ".join(filter(None, parts)))
 		self["text"].setText(details["overview"] or _("There is no description."))
 		self["cover"].showFile(poster)
-		self["key_green"].setText(_("Save"))
+		self["key_green"].setText(_("Save") if not isRemote(self.path) else "")
 
 	def keySave(self):
-		if not self.details:
+		if not self.details or isRemote(self.path):
 			return
 		if ownCover(self.path) or any(isfile(splitext(self.path)[0] + extension) for extension in (".eit", ".txt")):
 			self.session.openWithCallback(lambda answer: answer and self.save(), MessageBox, _("The video already has a cover or information. Overwrite it?"), MessageBox.TYPE_YESNO)
@@ -576,7 +584,7 @@ class MC_Posters(Screen, HelpableScreen):
 			jobs = []
 			for number in range(self.count):
 				path = files[number] if number < len(files) else None
-				self[f"name{number}"].setText(splitext(basename(path))[0] if path else "")
+				self[f"name{number}"].setText(nameOf(path) if path else "")
 				self[f"cover{number}"].setVisible(bool(path))
 				if path:
 					self.showCover(number, None)
@@ -585,7 +593,7 @@ class MC_Posters(Screen, HelpableScreen):
 		position = self[f"cover{place}"].instance.position()
 		border = (self["frame"].instance.size().width() - self[f"cover{place}"].instance.size().width()) // 2
 		self["frame"].move(position.x() - border, position.y() - border)
-		self["currentfolder"].setText(f"{self.index + 1} / {len(self.files)}   {splitext(basename(self.files[self.index]))[0]}")
+		self["currentfolder"].setText(f"{self.index + 1} / {len(self.files)}   {nameOf(self.files[self.index])}")
 
 	def keyOk(self):
 		self.close(self.files[self.index], True)

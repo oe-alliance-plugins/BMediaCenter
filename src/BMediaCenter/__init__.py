@@ -6,7 +6,7 @@ from Components.config import ConfigSubsection, ConfigYesNo, config
 from Components.Language import language
 from Tools.Directories import SCOPE_PLUGINS, resolveFilename
 
-__version__ = "1.1"
+__version__ = "1.2"
 
 PluginLanguageDomain = "BMediaCenter"
 PLUGINPATH = resolveFilename(SCOPE_PLUGINS, f"Extensions/{PluginLanguageDomain}/")

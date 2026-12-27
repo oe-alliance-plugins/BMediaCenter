@@ -12,6 +12,7 @@ from . import _
 from .common import TMPDIR, Downmix, background, serviceReference
 from .net import findCover, loadPicture, radioClick
 from .playqueue import PlayQueue
+from .servers import network
 
 COVER_EVENT = getattr(iPlayableService, "evUpdateIDv3Cover", iPlayableService.evUser + 13)
 TAG_EVENTS = {getattr(iPlayableService, name) for name in ("evUpdatedInfo", "evUpdateTags", "evUpdatedEventInfo") if hasattr(iPlayableService, name)}
@@ -104,7 +105,7 @@ class Engine:
 		if not entry:
 			return
 		self.session.nav.stopService()  # Otherwise the same title is not started again.
-		self.info = {"title": entry.name}
+		self.info = {"title": entry.name, **network.tags(entry.path)}
 		self.ownCover = False
 		self.searched = {key: cover for key, cover in self.searched.items() if cover}  # Search again for the others.
 		self.cover = self.folderCover(entry.path) if not self.radio else None
@@ -228,8 +229,8 @@ class Engine:
 			if separator and not values.get("artist"):
 				values["artist"], values["title"] = artist.strip(), title.strip()
 			self.infoTimer.start(10000, True)
-		elif not values.get("title"):
-			values["title"] = entry.name
+		else:
+			values = {"title": entry.name, **network.tags(entry.path), **values}
 		if values != self.info:
 			self.info = values
 			self.changed()
@@ -243,12 +244,12 @@ class Engine:
 		"""For the display of the receiver"""
 		return " - ".join(self.info[name] for name in ("artist", "title") if self.info.get(name)) or self.info.get("station", "")
 
-	# Cover: from the file, from the folder, from the Internet
+	# Cover: from the file, from the folder or the media server, from the Internet
 
 	def folderCover(self, path):
 		if path.startswith("/"):
 			return next((join(dirname(path), name) for name in FOLDER_COVERS if isfile(join(dirname(path), name))), None)
-		return None
+		return network.cover(path) or None
 
 	def embeddedCover(self):
 		if self.state != "stop" and isfile(EMBEDDED_COVER):

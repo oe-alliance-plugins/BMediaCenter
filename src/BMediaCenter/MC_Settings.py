@@ -2,7 +2,6 @@ from os.path import dirname, isdir, isfile
 
 from Components.ActionMap import HelpableActionMap
 from Components.config import config
-from Components.Console import Console
 from Components.Label import Label
 from Components.Sources.StaticText import StaticText
 from Screens.HelpMenu import HelpableScreen
@@ -11,7 +10,7 @@ from Screens.Screen import Screen
 from Screens.Setup import Setup
 
 from . import PluginLanguageDomain, _, __version__
-from .common import AUDIO, DJMOUNT, PLAYLIST, MediaList
+from .common import AUDIO, PLAYLIST, MediaList
 
 
 class MC_Setup(Setup):
@@ -41,27 +40,7 @@ class MC_Settings(MC_Setup):
 			self["config"].invalidateCurrent()
 			self.session.open(MessageBox, _("No PIN is set in the parental control of the receiver. Please set one there first."), MessageBox.TYPE_ERROR)
 			return
-		if general.upnp_enable.value and not isfile(DJMOUNT):
-			self.session.openWithCallback(self.installConfirmed, MessageBox, _("The program djmount is needed for UPnP. Install it now?"))
-			return
 		MC_Setup.keySave(self)
-
-	def installConfirmed(self, answer):
-		if answer:
-			self.message = self.session.open(MessageBox, _("Please wait..."), MessageBox.TYPE_INFO, enable_input=False)
-			self.console = Console()
-			self.console.ePopen("opkg update && opkg install djmount", self.installed)
-		else:
-			config.plugins.mc_globalsettings.upnp_enable.value = False
-			MC_Setup.keySave(self)
-
-	def installed(self, _result, _code, _args=None):
-		self.message.close()
-		if isfile(DJMOUNT):
-			MC_Setup.keySave(self)
-		else:
-			config.plugins.mc_globalsettings.upnp_enable.value = False
-			self.session.openWithCallback(lambda _answer: MC_Setup.keySave(self), MessageBox, _("The installation failed. UPnP stays off."), MessageBox.TYPE_ERROR)
 
 
 class MC_PicSetup(MC_Setup):

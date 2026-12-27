@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: BMediaCenter\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-25 11:44+0100\n"
+"POT-Creation-Date: 2026-12-27 23:02+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -246,6 +246,9 @@ msgstr ""
 msgid "Favourites"
 msgstr ""
 
+msgid "Files of a media server cannot be deleted."
+msgstr ""
+
 msgid "Flash"
 msgstr ""
 
@@ -310,6 +313,9 @@ msgid "Media Center"
 msgstr ""
 
 msgid "Media Center Settings"
+msgstr ""
+
+msgid "Media servers"
 msgstr ""
 
 msgid "Menu"
@@ -379,6 +385,9 @@ msgid "No lyrics found"
 msgstr ""
 
 msgid "No lyrics found: artist or title is unknown"
+msgstr ""
+
+msgid "No media server was found."
 msgstr ""
 
 msgid "Nothing found."
@@ -632,6 +641,9 @@ msgstr ""
 msgid "Show in the main menu"
 msgstr ""
 
+msgid "Show media servers"
+msgstr ""
+
 msgid "Show the Exif data"
 msgstr ""
 
@@ -665,7 +677,7 @@ msgstr ""
 msgid "Shows pictures in full size while music is playing."
 msgstr ""
 
-msgid "Shows the media servers of the network in /media/upnp. Needs the program djmount, which is installed if it is missing."
+msgid "Shows the media servers of the network (UPnP/DLNA) in the list of storage devices."
 msgstr ""
 
 msgid "Shuffle"
@@ -734,7 +746,7 @@ msgstr ""
 msgid "The file was not deleted."
 msgstr ""
 
-msgid "The installation failed. UPnP stays off."
+msgid "The media server does not answer."
 msgstr ""
 
 msgid "The playlist already exists. Overwrite it?"
@@ -744,9 +756,6 @@ msgid "The playlist is empty or cannot be read."
 msgstr ""
 
 msgid "The playlist was not saved."
-msgstr ""
-
-msgid "The program djmount is needed for UPnP. Install it now?"
 msgstr ""
 
 #, python-format
@@ -808,9 +817,6 @@ msgid "Turn the picture to the right"
 msgstr ""
 
 msgid "Turns pictures as the camera has noted it in the Exif data. The yellow key turns a picture by hand."
-msgstr ""
-
-msgid "Use UPnP servers"
 msgstr ""
 
 msgid "Use as own country"

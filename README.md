@@ -18,7 +18,8 @@ Turns the receiver into a media center: music, videos, pictures and web radio.
 - **Videos:** covers and descriptions from TMDB, view with covers, continue watching, play a folder one after another, DVD
 - **Pictures:** thumbnails, slide show with music, Exif data, turn pictures without changing the files
 - **Web radio:** stations of [radio-browser.info](https://www.radio-browser.info) by country, genre or name, own favourites
-- **Settings:** PIN when opening, UPnP servers, sort order; the info key shows the page about the plugin
+- **Media servers:** music, videos and pictures of the UPnP/DLNA servers in the network, with search and covers, no other program is needed
+- **Settings:** PIN when opening, media servers, sort order; the info key shows the page about the plugin
 
 The favourites of the web radio and the list for "continue watching" are kept in `/etc/enigma2/bmediacenter`, an update does not touch them.
 
