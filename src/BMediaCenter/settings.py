@@ -37,7 +37,7 @@ def saverChoices():
 mediaDir = resolveFilename(SCOPE_MEDIA)
 
 general = config.plugins.mc_globalsettings
-general.upnp_enable = ConfigYesNo(default=False)
+general.upnp_enable = ConfigYesNo(default=True)
 general.pin = ConfigYesNo(default=False)
 
 config.plugins.mc_ap = ConfigSubsection()

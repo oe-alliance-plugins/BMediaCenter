@@ -4,6 +4,8 @@ from os import listdir, makedirs, replace
 from os.path import exists, isfile, join
 from time import time
 
+from .upnp import isRemote
+
 DATADIR = "/etc/enigma2/bmediacenter/"
 HISTORY_SIZE = 30
 WATCHED = 0.95  # From here on a video counts as seen.
@@ -74,10 +76,10 @@ class History:
 	def __init__(self):
 		self.entries = [e for e in loadData(self.FILE, []) if isinstance(e, dict) and isinstance(e.get("path"), str) and isinstance(e.get("position"), (int, float))]
 
-	def update(self, path, position, length):  # Seconds
+	def update(self, path, position, length, title=""):  # Seconds. Title: for a file of a media server.
 		self.entries = [entry for entry in self.entries if entry["path"] != path]
 		if position >= 30 and not (length and position >= length * WATCHED):
-			self.entries.insert(0, {"path": path, "position": int(position), "length": int(length or 0), "time": int(time())})
+			self.entries.insert(0, {"path": path, "position": int(position), "length": int(length or 0), "time": int(time()), **({"title": title} if title else {})})
 			del self.entries[HISTORY_SIZE:]
 
 	def remove(self, path):
@@ -87,7 +89,7 @@ class History:
 		return next((entry["position"] for entry in self.entries if entry["path"] == path), 0)
 
 	def available(self):  # A drive that is not connected at the moment only hides its videos.
-		return [entry for entry in self.entries if exists(entry["path"])]
+		return [entry for entry in self.entries if isRemote(entry["path"]) or exists(entry["path"])]
 
 	def save(self):
 		return saveData(self.FILE, self.entries)

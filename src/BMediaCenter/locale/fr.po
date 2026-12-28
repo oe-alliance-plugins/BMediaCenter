@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: BMediaCenter\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-25 11:44+0100\n"
+"POT-Creation-Date: 2026-12-27 23:02+0100\n"
 "PO-Revision-Date: 2014-10-29 13:01+0100\n"
 "Last-Translator: OEA\n"
 "Language-Team: french\n"
@@ -246,6 +246,9 @@ msgstr "Temps d'exposition"
 msgid "Favourites"
 msgstr "Favoris"
 
+msgid "Files of a media server cannot be deleted."
+msgstr "Les fichiers d'un serveur multimédia ne peuvent pas être supprimés."
+
 msgid "Flash"
 msgstr "Flash"
 
@@ -311,6 +314,9 @@ msgstr "Media Center"
 
 msgid "Media Center Settings"
 msgstr "Paramètres du media center"
+
+msgid "Media servers"
+msgstr "Serveurs multimédias"
 
 msgid "Menu"
 msgstr "Menu"
@@ -380,6 +386,9 @@ msgstr "Aucune parole trouvée"
 
 msgid "No lyrics found: artist or title is unknown"
 msgstr "Aucune parole trouvée : artiste ou titre inconnu"
+
+msgid "No media server was found."
+msgstr "Aucun serveur multimédia trouvé."
 
 msgid "Nothing found."
 msgstr "Rien trouvé."
@@ -632,6 +641,9 @@ msgstr "Afficher dans le menu des extensions"
 msgid "Show in the main menu"
 msgstr "Afficher dans le menu principal"
 
+msgid "Show media servers"
+msgstr "Afficher les serveurs multimédias"
+
 msgid "Show the Exif data"
 msgstr "Afficher les données Exif"
 
@@ -665,8 +677,8 @@ msgstr "Affiche le numéro et le nom de l'image en plein écran."
 msgid "Shows pictures in full size while music is playing."
 msgstr "Affiche des images en plein écran pendant la musique."
 
-msgid "Shows the media servers of the network in /media/upnp. Needs the program djmount, which is installed if it is missing."
-msgstr "Affiche les serveurs multimédias du réseau dans /media/upnp. Nécessite le programme djmount, installé s'il manque."
+msgid "Shows the media servers of the network (UPnP/DLNA) in the list of storage devices."
+msgstr "Affiche les serveurs multimédias du réseau (UPnP/DLNA) dans la liste des périphériques de stockage."
 
 msgid "Shuffle"
 msgstr "Lecture aléatoire"
@@ -734,8 +746,8 @@ msgstr "L'entrée du menu principal change après un redémarrage de l'interface
 msgid "The file was not deleted."
 msgstr "Le fichier n'a pas été supprimé."
 
-msgid "The installation failed. UPnP stays off."
-msgstr "L'installation a échoué. UPnP reste désactivé."
+msgid "The media server does not answer."
+msgstr "Le serveur multimédia ne répond pas."
 
 msgid "The playlist already exists. Overwrite it?"
 msgstr "La liste de lecture existe déjà. La remplacer ?"
@@ -745,9 +757,6 @@ msgstr "La liste de lecture est vide ou illisible."
 
 msgid "The playlist was not saved."
 msgstr "La liste de lecture n'a pas été enregistrée."
-
-msgid "The program djmount is needed for UPnP. Install it now?"
-msgstr "Le programme djmount est nécessaire pour UPnP. L'installer maintenant ?"
 
 #, python-format
 msgid "The receiver cannot decode %s."
@@ -809,9 +818,6 @@ msgstr "Tourner l'image vers la droite"
 
 msgid "Turns pictures as the camera has noted it in the Exif data. The yellow key turns a picture by hand."
 msgstr "Tourne les images selon les données Exif de l'appareil. La touche jaune tourne une image à la main."
-
-msgid "Use UPnP servers"
-msgstr "Utiliser les serveurs UPnP"
 
 msgid "Use as own country"
 msgstr "Utiliser comme pays"

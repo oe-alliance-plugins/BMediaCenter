@@ -1,4 +1,4 @@
-from os.path import basename, isfile, join, splitext
+from os.path import isfile, join, splitext
 
 from enigma import ePicLoad, eTimer, getDesktop, iPlayableService
 
@@ -13,9 +13,11 @@ from Screens.MessageBox import MessageBox
 from Screens.Screen import Screen
 
 from . import _
-from .common import PICTURE, PLAYLIST, TMPDIR, MediaList, PictureBox, TileLoader, deleteFile, scale, serviceReference
+from .common import PICTURE, PLAYLIST, TMPDIR, MediaList, PictureBox, TileLoader, deleteFile, downloads, localFile, scale, serviceReference, titleOf
 from .playqueue import PlayQueue
+from .servers import network
 from .tags import rotatedCopy
+from .upnp import isRemote
 
 JPEG_FILES = (".jpg", ".jpeg", ".jpe")
 EXIF_FILES = (*JPEG_FILES, ".png")
@@ -84,7 +86,7 @@ class MC_PictureViewer(Screen, HelpableScreen):
 		HelpableScreen.__init__(self)
 		self.setTitle(_("Picture Viewer"))
 		self["header"] = StaticText(_("Picture Viewer"))
-		self["filelist"] = MediaList(config.plugins.mc_pp.lastDir.value, PICTURE, config.plugins.mc_pp_sortmode.value)
+		self["filelist"] = MediaList(config.plugins.mc_pp.lastDir.value, PICTURE, config.plugins.mc_pp_sortmode.value, self)
 		self["currentfolder"] = Label()
 		self["thumbnail"] = PictureBox()
 		for key, text in (("red", _("Delete")), ("green", _("Slide show")), ("yellow", _("Thumbnails")), ("blue", _("Settings")), ("info", _("Exif"))):
@@ -113,11 +115,10 @@ class MC_PictureViewer(Screen, HelpableScreen):
 
 	def finished(self):
 		self.timer.stop()
-		config.plugins.mc_pp.lastDir.value = self["filelist"].directory or "/"
-		config.plugins.mc_pp.lastDir.save()
+		self["filelist"].saveDirectory(config.plugins.mc_pp.lastDir)
 
 	def showFolder(self):
-		self["currentfolder"].setText(self["filelist"].directory or _("List of storage devices"))
+		self["currentfolder"].setText(self["filelist"].location())
 		self.timer.start(300, True)
 
 	def selectedPicture(self):
@@ -158,7 +159,9 @@ class MC_PictureViewer(Screen, HelpableScreen):
 
 	def keyDelete(self):
 		path = self.selectedPicture()
-		if path:
+		if isRemote(path):
+			self.session.open(MessageBox, _("Files of a media server cannot be deleted."), MessageBox.TYPE_INFO, timeout=4)
+		elif path:
 			self.session.openWithCallback(lambda answer: answer and self.delete(path), MessageBox, f"{_('Do you really want to delete this file?')}\n{path}", MessageBox.TYPE_YESNO, default=False)
 
 	def delete(self, path):
@@ -251,11 +254,12 @@ class MC_PicThumbViewer(Screen, HelpableScreen):
 			files = self.files[page * self.count:(page + 1) * self.count]
 			for number in range(self.count):
 				self[f"thumb{number}"].hide()
-				self[f"name{number}"].setText(basename(files[number]) if number < len(files) else "")
-			self.loader.load(enumerate(files))
+				self[f"name{number}"].setText(titleOf(files[number]) if number < len(files) else "")
+			self.loader.load(enumerate([network.cover(path) or path for path in files]))
+		path = self.files[self.index]
 		x, y = self.places[place]
 		self["frame"].move(x - self.border, y - self.border)
-		self["currentfolder"].setText(f"{self.index + 1} / {len(self.files)}   {self.files[self.index]}")
+		self["currentfolder"].setText(f"{self.index + 1} / {len(self.files)}   {titleOf(path) if isRemote(path) else path}")
 
 	def keyOk(self, slideShow=False):
 		self.session.openWithCallback(self.returned, MC_PicView, self.files, self.index, slideShow)
@@ -313,7 +317,8 @@ class MC_PicView(Screen, HelpableScreen):
 		self.slideShow = slideShow
 		self.music = PictureMusic(self)
 		self.ready = None  # (index, turns, picture)
-		self.job = None
+		self.job = None  # (index, turns)
+		self.decoding = False
 		self.shownIndex = None
 		self.failed = 0
 		self.loader = ePicLoad()
@@ -343,12 +348,27 @@ class MC_PicView(Screen, HelpableScreen):
 		turns = self.turns.get(self.index, 0)
 		if self.ready and self.ready[:2] == (self.index, turns):
 			self.display()
-		elif not self.job:
+		elif not self.decoding:  # Do not wait for another picture that is still being loaded from a server.
 			self.load(self.index)
 
 	def load(self, index):
-		turns = self.turns.get(index, 0)
-		path = self.files[index]
+		self.job = (index, self.turns.get(index, 0))
+		if isRemote(self.files[index]):
+			if index == self.index and not localFile(self.files[index]):
+				self["file"].setText(_("Please wait..."))
+			downloads.load(self.files[index], self.loaded)
+		else:
+			self.decode(self.files[index])
+
+	def loaded(self, address, path):
+		if self.loader and self.job and not self.decoding and self.files[self.job[0]] == address:
+			if path:
+				self.decode(path)
+			else:
+				self.done(None)
+
+	def decode(self, path):
+		turns = self.job[1]
 		if turns:
 			try:
 				copy = join(TMPDIR, "turned.jpg")
@@ -356,13 +376,14 @@ class MC_PicView(Screen, HelpableScreen):
 					path = copy
 			except OSError as err:
 				print(f"[BMediaCenter] Error: '{path}' not turned: {err}")
-		self.job = (index, turns)
 		self.loader.setPara((self.width, self.height, 1, 1, 0, int(config.plugins.mc_pp.resize.value), config.plugins.mc_pp.bgcolor.value, int(turns or config.plugins.mc_pp.rotate.value != "0")))
-		if self.loader.startDecode(path) != 0:
+		self.decoding = self.loader.startDecode(path) == 0
+		if not self.decoding:
 			self.done(None)
 
 	def decoded(self, _info=None):
 		if self.loader:
+			self.decoding = False
 			self.done(self.loader.getData())
 
 	def done(self, picture):
@@ -389,11 +410,11 @@ class MC_PicView(Screen, HelpableScreen):
 		else:
 			self["picture"].hide()
 			self.failed += 1
-		name = f"{self.index + 1} / {len(self.files)}   {basename(self.files[self.index])}"
+		name = f"{self.index + 1} / {len(self.files)}   {titleOf(self.files[self.index])}"
 		if picture is None:
 			name = f"{name}   {_('This picture cannot be shown.')}"
 		self["file"].setText(name if picture is None or config.plugins.mc_pp.infoline.value else "")
-		self.setTitle(basename(self.files[self.index]))
+		self.setTitle(titleOf(self.files[self.index]))
 		self.startTimer()
 		following = (self.index + 1) % len(self.files)
 		if following != self.index and not self.job:
@@ -432,7 +453,7 @@ class MC_PicView(Screen, HelpableScreen):
 		self.request(self.index - 1)
 
 	def keyRotate(self):
-		if splitext(self.files[self.index])[1].lower() not in JPEG_FILES:
+		if splitext(localFile(self.files[self.index]) or "")[1].lower() not in JPEG_FILES:
 			self["file"].setText(_("Only JPEG pictures can be turned."))
 			return
 		self.turns[self.index] = (self.turns.get(self.index, 0) + 1) % 4
@@ -451,9 +472,9 @@ class MC_PicExif(Screen, HelpableScreen):
 		Screen.__init__(self, session)
 		HelpableScreen.__init__(self)
 		self.path = path
-		self.setTitle(basename(path))
+		self.setTitle(titleOf(path))
 		self["header"] = StaticText(_("Exif"))
-		self["currentfolder"] = Label(path)
+		self["currentfolder"] = Label(titleOf(path) if isRemote(path) else path)
 		self["names"] = Label()
 		self["values"] = Label()
 		self["thumbnail"] = PictureBox()
@@ -468,6 +489,17 @@ class MC_PicExif(Screen, HelpableScreen):
 
 	def showData(self):
 		self["thumbnail"].showFile(self.path)
-		lines = exifLines(self.path)
+		path = localFile(self.path)
+		if path:
+			self.showLines(path)
+		else:
+			downloads.load(self.path, self.loaded)
+
+	def loaded(self, _address, path):
+		if not getattr(self, "isClosed", False):
+			self.showLines(path)
+
+	def showLines(self, path):
+		lines = exifLines(path) if path else []
 		self["names"].setText("\n".join(name for name, _value in lines) if lines else _("This picture has no Exif data."))
 		self["values"].setText("\n".join(value for _name, value in lines))

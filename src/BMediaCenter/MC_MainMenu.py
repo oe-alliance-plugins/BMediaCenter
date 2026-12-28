@@ -1,8 +1,4 @@
-from os import makedirs
-from os.path import isfile, ismount
-
 from Components.ActionMap import HelpableActionMap
-from Components.Console import Console
 from Components.config import config
 from Components.Label import Label
 from Components.Pixmap import Pixmap
@@ -12,9 +8,9 @@ from Screens.ParentalControlSetup import ProtectedScreen
 from Screens.Screen import Screen
 
 from . import _
-from .common import DJMOUNT, IMAGES, clearTempDir, createTempDir, loadPluginSkin
+from .common import IMAGES, clearTempDir, createTempDir, downloads, loadPluginSkin
+from .servers import network
 
-UPNP_DIR = "/media/upnp"
 ALPHA = "/proc/stb/video/alpha"
 
 
@@ -76,14 +72,6 @@ class DMC_MainMenu(Screen, HelpableScreen, ProtectedScreen):
 		self.oldAlpha = self.setAlpha("255")
 		self.onLayoutFinish.append(self.update)
 		self.onClose.append(self.restore)
-		self.mounted = False
-		if config.plugins.mc_globalsettings.upnp_enable.value and isfile(DJMOUNT) and not ismount(UPNP_DIR):
-			try:
-				makedirs(UPNP_DIR, exist_ok=True)
-				Console().ePopen(f"{DJMOUNT} {UPNP_DIR}")
-				self.mounted = True
-			except OSError as err:
-				print(f"[BMediaCenter] Error: '{UPNP_DIR}' not created: {err}")
 
 	def isProtected(self):
 		return config.plugins.mc_globalsettings.pin.value and bool(config.ParentalControl.servicepin[0].value)
@@ -124,7 +112,7 @@ class DMC_MainMenu(Screen, HelpableScreen, ProtectedScreen):
 	def restore(self):
 		if self.oldAlpha is not None:
 			self.setAlpha(self.oldAlpha)
-		if self.mounted:  # Not the one of another plugin.
-			Console().ePopen(f"umount {UPNP_DIR}")
+		network.clear()
+		downloads.clear()
 		clearTempDir()
 		self.session.nav.playService(self.oldService)

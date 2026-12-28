@@ -3,7 +3,7 @@
 		<item level="0" text="Show in the main menu" description="The entry in the main menu changes after a restart of the GUI.">config.plugins.mc_globalsettings.showinmainmenu</item>
 		<item level="0" text="Show in the extensions menu" description="The entry in the extensions menu changes after a restart of the GUI.">config.plugins.mc_globalsettings.showinextmenu</item>
 		<item level="0" text="Ask for the PIN" description="Opens the media center only with the PIN that is set in the parental control of the receiver.">config.plugins.mc_globalsettings.pin</item>
-		<item level="0" text="Use UPnP servers" description="Shows the media servers of the network in /media/upnp. Needs the program djmount, which is installed if it is missing.">config.plugins.mc_globalsettings.upnp_enable</item>
+		<item level="0" text="Show media servers" description="Shows the media servers of the network (UPnP/DLNA) in the list of storage devices.">config.plugins.mc_globalsettings.upnp_enable</item>
 	</setup>
 	<setup key="AudioPlayerSettings" title="Audio Player Settings">
 		<item level="0" text="Sort files by" description="Order of the files in the list. The number of a track is taken as a number.">config.plugins.mc_ap_sortmode</item>

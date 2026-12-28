@@ -19,11 +19,12 @@ from Screens.VirtualKeyBoard import VirtualKeyBoard
 from Tools.Directories import SCOPE_PLAYLIST, resolveFilename
 
 from . import PLUGINPATH, _, ngettext
-from .common import AUDIO, PICTURE, PLAYLIST, ListBase, MediaList, PictureBox, background, choose, deleteFile, findFiles, serviceReference
+from .common import AUDIO, PICTURE, PLAYLIST, ListBase, MediaList, PictureBox, background, choose, deleteFile, findFiles, nameOf, serviceReference, typeOf
 from .engine import Engine
 from .net import findLyrics
 from .playqueue import Entry
 from .tags import localLyrics, parseLrc, parsePlaylist
+from .upnp import isRemote
 
 STATES = ("stop", "play", "pause")
 REPEAT_TEXTS = {"off": _("Repeat: off"), "single": _("Repeat: title"), "all": _("Repeat: all")}
@@ -36,7 +37,7 @@ def timeText(seconds):
 
 
 def toEntry(path):
-	return Entry(path, splitext(basename(path))[0])
+	return Entry(path, nameOf(path))
 
 
 def loadPlaylist(path):
@@ -243,7 +244,7 @@ class PlayerScreen(Screen, HelpableScreen):
 class MC_AudioPlayer(PlayerScreen):
 	def __init__(self, session):
 		PlayerScreen.__init__(self, session, _("Audio Player"))
-		self["filelist"] = MediaList(config.plugins.mc_ap.lastDir.value, AUDIO | PLAYLIST, config.plugins.mc_ap_sortmode.value)
+		self["filelist"] = MediaList(config.plugins.mc_ap.lastDir.value, AUDIO | PLAYLIST, config.plugins.mc_ap_sortmode.value, self)
 		self["currentfolder"] = Label()
 		self["key_yellow"].setText(_("Add to playlist"))
 		self["key_blue"].setText(_("Settings"))
@@ -278,8 +279,7 @@ class MC_AudioPlayer(PlayerScreen):
 				self["filelist"].selectPath(entry.path)
 
 	def showFolder(self):
-		filelist = self["filelist"]
-		self["currentfolder"].setText(_("Search result") if filelist.found is not None else filelist.directory or _("List of storage devices"))
+		self["currentfolder"].setText(self["filelist"].location())
 
 	def keyOk(self):
 		filelist = self["filelist"]
@@ -287,7 +287,7 @@ class MC_AudioPlayer(PlayerScreen):
 		if filelist.isDirectory():
 			filelist.descend()
 			self.showFolder()
-		elif path and splitext(path)[1].lower() in PLAYLIST:
+		elif path and typeOf(path) == "playlist":
 			self.engine.clearPlaylist()
 			self.engine.addToPlaylist(loadPlaylist(path))
 			if self.engine.playlist:
@@ -300,7 +300,7 @@ class MC_AudioPlayer(PlayerScreen):
 			if entry and entry.path == path and self.engine.state != "stop" and not self.engine.playsPlaylist:
 				self.engine.pause()
 				return
-			files = [name for name in filelist.files() if splitext(name)[1].lower() in AUDIO]
+			files = [name for name in filelist.files() if typeOf(name) == "music"]
 			self.engine.playEntries([toEntry(name) for name in files], files.index(path))
 
 	def keyCancel(self):
@@ -319,8 +319,9 @@ class MC_AudioPlayer(PlayerScreen):
 		if not path or filelist.isParent():
 			return
 		if filelist.isDirectory():
+			self["currentfolder"].setText(_("Please wait..."))
 			background(self, findFiles, self.folderFound, path, AUDIO)
-		elif splitext(path)[1].lower() in PLAYLIST:
+		elif typeOf(path) == "playlist":
 			self.engine.addToPlaylist(loadPlaylist(path))
 		else:
 			self.engine.addToPlaylist([toEntry(path)])
@@ -334,12 +335,12 @@ class MC_AudioPlayer(PlayerScreen):
 	def keyMenu(self):
 		filelist = self["filelist"]
 		options = []
-		if filelist.directory:
+		if filelist.canSearch():
 			options.append((_("Search in this folder"), self.keySearch))
 		if filelist.getPath() and not filelist.isParent():
 			options.append((_("Add folder to the playlist") if filelist.isDirectory() else _("Add to playlist"), self.keyAdd))
 		options.append(self.shuffleOption())
-		if filelist.getPath() and not filelist.isDirectory():
+		if filelist.getPath() and not filelist.isDirectory() and not isRemote(filelist.getPath()):
 			options.append((_("Delete file"), self.askDelete, filelist.getPath()))
 		options.append((_("Settings"), self.openSettings))
 		choose(self, _("Menu"), options)
@@ -349,13 +350,14 @@ class MC_AudioPlayer(PlayerScreen):
 
 	def search(self, text):
 		if text and text.strip():
+			self["currentfolder"].setText(_("Please wait..."))
 			background(self, findFiles, self.searched, self["filelist"].directory, AUDIO, text)
 
 	def searched(self, files):
 		if files:
 			self["filelist"].showFound(files)
-			self.showFolder()
-		else:
+		self.showFolder()
+		if not files:
 			self.session.open(MessageBox, _("Nothing found."), MessageBox.TYPE_INFO, timeout=4)
 
 	def askDelete(self, path):
@@ -378,8 +380,7 @@ class MC_AudioPlayer(PlayerScreen):
 		self["filelist"].setSortMode(config.plugins.mc_ap_sortmode.value)
 
 	def saveDirectory(self):
-		config.plugins.mc_ap.lastDir.value = self["filelist"].directory or "/"
-		config.plugins.mc_ap.lastDir.save()
+		self["filelist"].saveDirectory(config.plugins.mc_ap.lastDir)
 
 
 class PlayListBox(ListBase):
